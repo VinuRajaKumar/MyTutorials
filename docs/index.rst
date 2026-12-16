@@ -16,11 +16,11 @@ I had been looking for ways to archive and look back the things that I have lear
 All the details, provided in this tutorials, have been gathered from the information available from the ubiquitous World Wide Web and, this is just a collection of certain things, I am interested in.
 
 .. toctree::
-   :numbered: 1
-   :maxdepth: 1
-   :titlesonly:
    :caption: Tutorials
    :name: TOC
+   :maxdepth: 1
+   :numbered:
+   :titlesonly:
 
    contents/sphinx-setup
    contents/graphics3D
@@ -30,6 +30,7 @@ All the details, provided in this tutorials, have been gathered from the informa
    contents/avr-fuse-attiny84.rst
    contents/charenc
    contents/codeblocks
+   contents/espidfinvscode.rst
    contents/gcc.rst
    contents/mingwcygwin
    contents/miktexoffline

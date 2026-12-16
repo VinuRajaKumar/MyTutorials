@@ -1,37 +1,22 @@
 /* --- Dark‑mode override for the Alabaster theme ------------------- */
 
-/* === Import Roboto Variable Font === */
+/* === Import Variable Fonts === */
 @font-face {
-  font-family: 'Roboto';
-  src: url('../fonts/Roboto-VariableFont_wdth_wght.ttf') format('ttf');
-  font-weight: 100 900; /* Weight axis from 100 to 900 */
+  font-family: 'Roboto', 'Fira Code', 'Inter', 'Roboto Mono', 'Source Sans Pro';
+  src: url('../fonts/Roboto-VariableFont_wdth_wght.ttf') format('truetype'),
+       url('../fonts/FiraCode-VariableFont_wght.ttf') format('truetype'),
+       url('../fonts/Inter-VariableFont_opsz_wght.ttf') format('truetype'),
+       url('../fonts/SourceCodePro-VariableFont_wght.ttf') format('truetype'),
+       url('../fonts/RobotoMono-VariableFont_wght.ttf') format('truetype'),
+       url('../fonts/SourceSans3-VariableFont_wght.ttf') format('truetype'),
+	   
+  font-weight: 100 900;
   font-style: normal;
 }
 
-/* === Import Fira Code Variable Font === */
-@font-face {
-  font-family: 'Fira Code';
-  src: url('../fonts/FiraCode-VariableFont_wght.ttf') format('ttf');
-  font-weight: 100 900; /* Weight axis from 100 to 900 */
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Inter';
-  src: url('../fonts/Inter-VariableFont_opsz_wght.ttf') format('ttf');
-  font-weight: 100 900; /* Range for the weight axis (from 100 to 900) */
-  font-style: normal;
-}
 
 /* 1. Base page ----------------------------------------------------- */
-body {
-    background: #1e1e1e;      /* near‑black */
-    color:       #d4d4d4;     /* light gray text */
-	font-family: 'Roboto', sans-serif;
-    font-size: 16px;
-    line-height: 1.6;
-    font-weight: 400; /* Regular weight */
-}
+
 
 /* 2. Content area -------------------------------------------------- */
 div.document,
@@ -92,13 +77,6 @@ div.sphinxsidebar h4 {
     border-left: 4px solid #4fc3f7;
 }
 
-/* 6. Tables -------------------------------------------------------- */
-table.docutils th,
-table.docutils td {
-    background: #1e1e1e;
-    border: 1px solid #333;
-}
-
 /* 7. Intersphinx “external‑link” icon tweaks (white SVG) ----------- */
 a.external::after {
     filter: invert(100%);
@@ -107,10 +85,12 @@ a.external::after {
 /* === General Layout for Dark Theme === */
 body {
     background-color: #1a1a1a;
-    color: #e0e0e0;
-    font-family: 'Roboto', sans-serif;
+    /*color: #e0e0e0;*/
+    /*font-family: 'Source Code Pro', monospace; */
+	font-family: 'Source Sans Pro', sans-serif;
     font-size: 16px;
-    line-height: 1.6;
+    color: #d4d4d4;
+    line-height: 2;
     font-weight: 400; /* Regular weight */
 }
 
@@ -120,6 +100,26 @@ h1, h2, h3, h4, h5 {
     font-weight: 600; /* Bold weight */
     color: #f0f0f0;
 }
+
+body {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 16px;
+    color: #d4d4d4;
+}
+
+/* Override Sphinx RTD theme heading fonts */
+h1, h2, h3, h4, h5, h6,
+.wy-nav-content h1, 
+.wy-nav-content h2,
+.wy-nav-content h3,
+.wy-nav-content h4,
+.wy-nav-content h5,
+.wy-nav-content h6 {
+  font-family: 'Source Code Pro', monospace !important;
+  font-weight: 600;
+  color: #4fc3f7;
+}
+
 
 /* === Code Blocks and Inline Code using Fira Code === */
 code, pre, .literal {
@@ -136,4 +136,261 @@ pre {
     border: 1px solid #444;
     background-color: #202020;
     color: #eaeaea;
+}
+
+a {
+    border-bottom: none !important;
+    text-decoration: none !important;
+}
+
+a:hover {
+    border-bottom: 1px solid #82e9ff;
+    color: #82e9ff;
+}
+
+/* --- Monokai-style syntax highlighting for code blocks --- */
+.highlight pre,
+.highlight code {
+    background: #2d2d30;     /* monokai base */
+    color: #f8f8f2;          /* default text */
+    font-family: 'Source Code Pro', monospace;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 1em;
+    border-radius: 0px;
+    border: 1px solid #3e3d32;       /* subtle solid border */
+    box-shadow: none;                /* remove any default glow */
+    overflow-x: auto;
+    white-space: pre;
+    border: 1px solid #3e3d32;
+}
+
+/* Comments */
+.highlight .c,
+.highlight .cm,
+.highlight .c1 {
+    color: #75715e;          /* grey comments */
+}
+
+/* Keywords */
+.highlight .k,
+.highlight .kc,
+.highlight .kd,
+.highlight .kn,
+.highlight .kp,
+.highlight .kr,
+.highlight .kt {
+    color: #f92672;          /* pink keywords */
+}
+
+/* Strings */
+.highlight .s,
+.highlight .s1,
+.highlight .s2 {
+    color: #e6db74;          /* yellow strings */
+}
+
+/* Numbers and constants */
+.highlight .m,
+.highlight .mi,
+.highlight .mf {
+    color: #ae81ff;          /* purple numbers */
+}
+
+/* Function names */
+.highlight .nf,
+.highlight .nc {
+    color: #a6e22e;          /* green function/class names */
+}
+
+/* Built-in names */
+.highlight .nb {
+    color: #66d9ef;          /* blue built-ins */
+}
+
+/* Operators */
+.highlight .o {
+    color: #f92672;
+}
+
+/* Decorators and attributes */
+.highlight .nd {
+    color: #fd971f;          /* orange decorators */
+}
+
+
+/* Generic admonition box */
+div.admonition {
+    background-color: #2d2d2d;         /* Dark gray background */
+    border-left: 4px solid #4fc3f7;    /* Default: cyan accent */
+    color: #d4d4d4;
+    padding: 1em;
+    margin: 1.5em 0;
+    border-radius: 4px;
+}
+
+/* Admonition title */
+div.admonition .admonition-title {
+    font-weight: bold;
+    background-color: transparent;
+    color: #ffd700;  /* Golden for contrast */
+    margin: -1em -1em 0.5em -1em;
+    padding: 0.5em 1em;
+	border: none;
+}
+
+/* Specific types — border color & icon tone */
+div.note      { border-left-color: #4fc3f7; }  /* cyan */
+div.tip       { border-left-color: #a6e22e; }  /* green */
+div.warning   { border-left-color: #ffb86c; }  /* orange */
+div.important { border-left-color: #ff79c6; }  /* pink */
+div.caution   { border-left-color: #f92672; }  /* red */
+
+/* Optional: match admonition title color per type */
+div.note .admonition-title      { color: #4fc3f7; }
+div.tip .admonition-title       { color: #a6e22e; }
+div.warning .admonition-title   { color: #ffb86c; }
+div.important .admonition-title { color: #ff79c6; }
+div.caution .admonition-title   { color: #f92672; }
+
+div.sphinxsidebarwrapper h1.logo a {
+    font-family: 'Roboto Mono', monospace !important;
+    font-weight: 500;
+    font-size: 1.1rem; /* Adjust size as needed */
+    color: #4fc3f7;     /* Optional: match your theme accent */
+}
+
+.toctree-wrapper ul {
+  list-style-type: none;     /* removes the bullet */
+  padding-left: 0;           /* optional: reduce indentation */
+  margin-left: 0;
+}
+
+.toctree-wrapper li {
+  margin-bottom: 0.5em;      /* optional: spacing between items */
+}
+
+.highlight-console {
+    background: #1e1e1e;
+    /*border: 1px solid #333;*/
+	border: none;
+    padding: 0em;
+    font-family: 'Source Code Pro', monospace;
+    color: #dcdcdc;
+    /*border-radius: 6px;*/
+}
+.highlight-console .gp {  /* Generic.Prompt */
+    color: #4fc3f7;  /* Light blue for the prompt */
+}
+.highlight-console .go {  /* Generic.Output */
+    color: #cccccc;  /* Slightly dimmed output */
+}
+
+pre.dir-tree {
+    background-color: transparent;  /* Different from code blocks */
+    color: #d4d4d4;
+    font-family: 'Source Code Pro', monospace;
+    padding: 1em;
+    border: none; /*1px solid #444;*/
+    border-radius: 4px;
+    overflow-x: auto;
+}
+
+
+
+
+/* 6. Tables -------------------------------------------------------- */
+table.docutils th,
+table.docutils td {
+    background: #1e1e1e;
+    border: 1px solid #333;
+}
+
+table.docutils {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 15px;
+    color: #e0e0e0;
+    background: #1e1e1e;
+    border: 1px solid #333; /* Subtle outer border */
+    box-shadow: none;       /* Remove any glow */
+}
+
+table.docutils th,
+table.docutils td {
+    padding: 0.6em 1em;
+    border: 1px solid #444; /* Inner borders */
+    background: #1e1e1e;
+}
+
+/* Dark Theme Table Styling */
+table.docutils {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Source Code Pro', 'Roboto Mono', monospace;
+    font-size: 0.95rem;
+    color: #e0e0e0;
+    background-color: #1e1e1e;
+    margin: 1em 0;
+    border: 1px solid #333;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.05);
+}
+
+table.docutils th,
+table.docutils td {
+    border: 1px solid #333;
+    padding: 0.5em 0.75em;
+    text-align: left;
+    vertical-align: middle;
+}
+
+table.docutils th {
+    background-color: #2a2a2a;
+    color: #ffcc66;
+    font-weight: 600;
+}
+
+table.docutils tr:nth-child(even) td {
+    background-color: #262626;
+}
+
+table.docutils tr:hover td {
+    background-color: #333333;
+}
+
+/* Optional: If using Unicode icons in cells */
+table.docutils .yes {
+    color: #80ff80;
+}
+table.docutils .no {
+    color: #ff8080;
+}
+
+/* Container for the search box */
+div#searchbox {
+  padding: 0.5em 0;
+  border-top: 1px solid #444;
+  border-bottom: 1px solid #444;
+  background-color: transparent;
+}
+
+/* Style the search input field */
+#searchbox input[type="text"] {
+  border: none;
+  border-top: 1px solid #555;
+  border-bottom: 1px solid #555;
+  outline: none;
+  background: transparent;
+  color: #ccc;
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 1em;
+  width: calc(100% - 1.5em); /* leaves space for icon */
+  padding: 0.2em 0;
+  background-image: url("data:image/svg+xml,%3Csvg fill='%23888' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 21l-4.35-4.35m2.09-5.58a7 7 0 1 1-14 0 7 7 0 0 1 14 0z' stroke='%23888' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 1em 1em;
+  padding-right: 2em; /* Leave space for the icon */
 }

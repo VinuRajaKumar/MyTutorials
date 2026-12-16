@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7. Character sets &#8212; Vinu Raja Kumar C 1.0.1 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b20cc3f5" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=de470f4d" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/dark_alabaster.css?v=10ea943d" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/key.css?v=1d396913" />
+    <script src="../_static/documentation_options.js?v=292eb321"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="8. Code::Blocks" href="codeblocks.html" />
+    <link rel="prev" title="6. AVR ATtiny84 Fuse configuration" href="avr-fuse-attiny84.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="character-sets">
+<h1><span class="section-number">7. </span>Character sets<a class="headerlink" href="#character-sets" title="Link to this heading">¶</a></h1>
+<p>There are many encoding schemes such as ASCII, Latin-1 and Unicode to represent characters in computers. Often, the lack of accomodating new requirements in an existing encoding method leads to development of a new encoding sheme. This write-up attempts to provide some basic information as what they are and why do they exist.</p>
+<section id="ascii">
+<h2><span class="section-number">7.1. </span>ASCII<a class="headerlink" href="#ascii" title="Link to this heading">¶</a></h2>
+<p><em>ASCII</em> (American Standard Code for Information Interchange), developed by American National Standards Institute (ANSI), is the most common format for encoding characters in a computer. This is a seven-bit encoding technique which assigns a number to each alphabetic, numeric, or special characters used most frequently in American English.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>ASCII extends from 0 to 127 only. The MSB is always 0.</p>
+</div>
+<table class="docutils align-center" id="id1">
+<caption><span class="caption-text"><strong>ASCII CHART</strong></span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+<col style="width: 8.3%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td colspan="6"><p><strong>CONTROL</strong></p></td>
+<td colspan="6"><p><strong>NUMBERS &amp; SPECIAL (PRINTABLE)</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>NUL</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>DLE</p></td>
+<td><p>16</p></td>
+<td><p>10</p></td>
+<td><p>SP</p></td>
+<td><p>32</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>48</p></td>
+<td><p>30</p></td>
+</tr>
+<tr class="row-odd"><td><p>SOH</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>DC1</p></td>
+<td><p>17</p></td>
+<td><p>11</p></td>
+<td><p>!</p></td>
+<td><p>33</p></td>
+<td><p>21</p></td>
+<td><p>1</p></td>
+<td><p>49</p></td>
+<td><p>31</p></td>
+</tr>
+<tr class="row-even"><td><p>STX</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+<td><p>DC2</p></td>
+<td><p>18</p></td>
+<td><p>12</p></td>
+<td><p>“</p></td>
+<td><p>34</p></td>
+<td><p>22</p></td>
+<td><p>2</p></td>
+<td><p>50</p></td>
+<td><p>32</p></td>
+</tr>
+<tr class="row-odd"><td><p>ETX</p></td>
+<td><p>3</p></td>
+<td><p>3</p></td>
+<td><p>DC3</p></td>
+<td><p>19</p></td>
+<td><p>13</p></td>
+<td><p>#</p></td>
+<td><p>35</p></td>
+<td><p>23</p></td>
+<td><p>3</p></td>
+<td><p>51</p></td>
+<td><p>33</p></td>
+</tr>
+<tr class="row-even"><td><p>EOT</p></td>
+<td><p>4</p></td>
+<td><p>4</p></td>
+<td><p>DC4</p></td>
+<td><p>20</p></td>
+<td><p>14</p></td>
+<td><p>$</p></td>
+<td><p>36</p></td>
+<td><p>24</p></td>
+<td><p>4</p></td>
+<td><p>52</p></td>
+<td><p>34</p></td>
+</tr>
+<tr class="row-odd"><td><p>ENQ</p></td>
+<td><p>5</p></td>
+<td><p>5</p></td>
+<td><p>NAK</p></td>
+<td><p>21</p></td>
+<td><p>15</p></td>
+<td><p>%</p></td>
+<td><p>37</p></td>
+<td><p>25</p></td>
+<td><p>5</p></td>
+<td><p>53</p></td>
+<td><p>35</p></td>
+</tr>
+<tr class="row-even"><td><p>ACK</p></td>
+<td><p>6</p></td>
+<td><p>6</p></td>
+<td><p>SYN</p></td>
+<td><p>22</p></td>
+<td><p>16</p></td>
+<td><p>&amp;</p></td>
+<td><p>38</p></td>
+<td><p>26</p></td>
+<td><p>6</p></td>
+<td><p>54</p></td>
+<td><p>36</p></td>
+</tr>
+<tr class="row-odd"><td><p>BEL</p></td>
+<td><p>7</p></td>
+<td><p>7</p></td>
+<td><p>ETB</p></td>
+<td><p>23</p></td>
+<td><p>17</p></td>
+<td><p>‘</p></td>
+<td><p>39</p></td>
+<td><p>27</p></td>
+<td><p>7</p></td>
+<td><p>55</p></td>
+<td><p>37</p></td>
+</tr>
+<tr class="row-even"><td><p>BS</p></td>
+<td><p>8</p></td>
+<td><p>8</p></td>
+<td><p>CAN</p></td>
+<td><p>24</p></td>
+<td><p>18</p></td>
+<td><p>(</p></td>
+<td><p>40</p></td>
+<td><p>28</p></td>
+<td><p>8</p></td>
+<td><p>56</p></td>
+<td><p>38</p></td>
+</tr>
+<tr class="row-odd"><td><p>HT</p></td>
+<td><p>9</p></td>
+<td><p>9</p></td>
+<td><p>EM</p></td>
+<td><p>25</p></td>
+<td><p>19</p></td>
+<td><p>)</p></td>
+<td><p>41</p></td>
+<td><p>29</p></td>
+<td><p>9</p></td>
+<td><p>57</p></td>
+<td><p>39</p></td>
+</tr>
+<tr class="row-even"><td><p>LF</p></td>
+<td><p>10</p></td>
+<td><p>A</p></td>
+<td><p>SUB</p></td>
+<td><p>26</p></td>
+<td><p>1A</p></td>
+<td><p>*</p></td>
+<td><p>42</p></td>
+<td><p>2A</p></td>
+<td><p>:</p></td>
+<td><p>58</p></td>
+<td><p>3A</p></td>
+</tr>
+<tr class="row-odd"><td><p>VT</p></td>
+<td><p>11</p></td>
+<td><p>B</p></td>
+<td><p>ESC</p></td>
+<td><p>27</p></td>
+<td><p>1B</p></td>
+<td><p>+</p></td>
+<td><p>43</p></td>
+<td><p>2B</p></td>
+<td><p>;</p></td>
+<td><p>59</p></td>
+<td><p>3B</p></td>
+</tr>
+<tr class="row-even"><td><p>FF</p></td>
+<td><p>12</p></td>
+<td><p>C</p></td>
+<td><p>FS</p></td>
+<td><p>28</p></td>
+<td><p>1C</p></td>
+<td><p>,</p></td>
+<td><p>44</p></td>
+<td><p>2C</p></td>
+<td><p>&lt;</p></td>
+<td><p>60</p></td>
+<td><p>3C</p></td>
+</tr>
+<tr class="row-odd"><td><p>CR</p></td>
+<td><p>13</p></td>
+<td><p>D</p></td>
+<td><p>GS</p></td>
+<td><p>29</p></td>
+<td><p>1D</p></td>
+<td><p>-</p></td>
+<td><p>45</p></td>
+<td><p>2D</p></td>
+<td><p>=</p></td>
+<td><p>61</p></td>
+<td><p>3D</p></td>
+</tr>
+<tr class="row-even"><td><p>SO</p></td>
+<td><p>14</p></td>
+<td><p>E</p></td>
+<td><p>RS</p></td>
+<td><p>30</p></td>
+<td><p>1E</p></td>
+<td><p>.</p></td>
+<td><p>46</p></td>
+<td><p>2E</p></td>
+<td><p>&gt;</p></td>
+<td><p>62</p></td>
+<td><p>3E</p></td>
+</tr>
+<tr class="row-odd"><td><p>SI</p></td>
+<td><p>15</p></td>
+<td><p>F</p></td>
+<td><p>US</p></td>
+<td><p>31</p></td>
+<td><p>1F</p></td>
+<td><p>/</p></td>
+<td><p>47</p></td>
+<td><p>2F</p></td>
+<td><p>?</p></td>
+<td><p>63</p></td>
+<td><p>3F</p></td>
+</tr>
+<tr class="row-even"><td colspan="6"><p><strong>UPPER CASE &amp; SPECIAL (PRINTABLE)</strong></p></td>
+<td colspan="6"><p><strong>LOWER CASE &amp; SPECIAL (PRINTABLE)</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>&#64;</p></td>
+<td><p>64</p></td>
+<td><p>40</p></td>
+<td><p>P</p></td>
+<td><p>80</p></td>
+<td><p>50</p></td>
+<td><p>`</p></td>
+<td><p>96</p></td>
+<td><p>60</p></td>
+<td><p>p</p></td>
+<td><p>112</p></td>
+<td><p>70</p></td>
+</tr>
+<tr class="row-even"><td><p>A</p></td>
+<td><p>65</p></td>
+<td><p>41</p></td>
+<td><p>Q</p></td>
+<td><p>81</p></td>
+<td><p>51</p></td>
+<td><p>a</p></td>
+<td><p>97</p></td>
+<td><p>61</p></td>
+<td><p>q</p></td>
+<td><p>113</p></td>
+<td><p>71</p></td>
+</tr>
+<tr class="row-odd"><td><p>B</p></td>
+<td><p>66</p></td>
+<td><p>42</p></td>
+<td><p>R</p></td>
+<td><p>82</p></td>
+<td><p>52</p></td>
+<td><p>b</p></td>
+<td><p>98</p></td>
+<td><p>62</p></td>
+<td><p>r</p></td>
+<td><p>114</p></td>
+<td><p>72</p></td>
+</tr>
+<tr class="row-even"><td><p>C</p></td>
+<td><p>67</p></td>
+<td><p>43</p></td>
+<td><p>S</p></td>
+<td><p>83</p></td>
+<td><p>53</p></td>
+<td><p>c</p></td>
+<td><p>99</p></td>
+<td><p>63</p></td>
+<td><p>s</p></td>
+<td><p>115</p></td>
+<td><p>73</p></td>
+</tr>
+<tr class="row-odd"><td><p>D</p></td>
+<td><p>68</p></td>
+<td><p>44</p></td>
+<td><p>T</p></td>
+<td><p>84</p></td>
+<td><p>54</p></td>
+<td><p>d</p></td>
+<td><p>100</p></td>
+<td><p>64</p></td>
+<td><p>t</p></td>
+<td><p>116</p></td>
+<td><p>74</p></td>
+</tr>
+<tr class="row-even"><td><p>E</p></td>
+<td><p>69</p></td>
+<td><p>45</p></td>
+<td><p>U</p></td>
+<td><p>85</p></td>
+<td><p>55</p></td>
+<td><p>e</p></td>
+<td><p>101</p></td>
+<td><p>65</p></td>
+<td><p>u</p></td>
+<td><p>117</p></td>
+<td><p>75</p></td>
+</tr>
+<tr class="row-odd"><td><p>F</p></td>
+<td><p>70</p></td>
+<td><p>46</p></td>
+<td><p>V</p></td>
+<td><p>86</p></td>
+<td><p>56</p></td>
+<td><p>f</p></td>
+<td><p>102</p></td>
+<td><p>66</p></td>
+<td><p>v</p></td>
+<td><p>118</p></td>
+<td><p>76</p></td>
+</tr>
+<tr class="row-even"><td><p>G</p></td>
+<td><p>71</p></td>
+<td><p>47</p></td>
+<td><p>W</p></td>
+<td><p>87</p></td>
+<td><p>57</p></td>
+<td><p>g</p></td>
+<td><p>103</p></td>
+<td><p>67</p></td>
+<td><p>w</p></td>
+<td><p>119</p></td>
+<td><p>77</p></td>
+</tr>
+<tr class="row-odd"><td><p>H</p></td>
+<td><p>72</p></td>
+<td><p>48</p></td>
+<td><p>X</p></td>
+<td><p>88</p></td>
+<td><p>58</p></td>
+<td><p>h</p></td>
+<td><p>104</p></td>
+<td><p>68</p></td>
+<td><p>x</p></td>
+<td><p>120</p></td>
+<td><p>78</p></td>
+</tr>
+<tr class="row-even"><td><p>I</p></td>
+<td><p>73</p></td>
+<td><p>49</p></td>
+<td><p>Y</p></td>
+<td><p>89</p></td>
+<td><p>59</p></td>
+<td><p>i</p></td>
+<td><p>105</p></td>
+<td><p>69</p></td>
+<td><p>y</p></td>
+<td><p>121</p></td>
+<td><p>79</p></td>
+</tr>
+<tr class="row-odd"><td><p>J</p></td>
+<td><p>74</p></td>
+<td><p>4A</p></td>
+<td><p>Z</p></td>
+<td><p>90</p></td>
+<td><p>5A</p></td>
+<td><p>j</p></td>
+<td><p>106</p></td>
+<td><p>6A</p></td>
+<td><p>z</p></td>
+<td><p>122</p></td>
+<td><p>7A</p></td>
+</tr>
+<tr class="row-even"><td><p>K</p></td>
+<td><p>75</p></td>
+<td><p>4B</p></td>
+<td><p>[</p></td>
+<td><p>91</p></td>
+<td><p>5B</p></td>
+<td><p>k</p></td>
+<td><p>107</p></td>
+<td><p>6B</p></td>
+<td><p>{</p></td>
+<td><p>123</p></td>
+<td><p>7B</p></td>
+</tr>
+<tr class="row-odd"><td><p>L</p></td>
+<td><p>76</p></td>
+<td><p>4C</p></td>
+<td><p></p></td>
+<td><p>92</p></td>
+<td><p>5C</p></td>
+<td><p>l</p></td>
+<td><p>108</p></td>
+<td><p>6C</p></td>
+<td><p>|</p></td>
+<td><p>124</p></td>
+<td><p>7C</p></td>
+</tr>
+<tr class="row-even"><td><p>M</p></td>
+<td><p>77</p></td>
+<td><p>4D</p></td>
+<td><p>]</p></td>
+<td><p>93</p></td>
+<td><p>5D</p></td>
+<td><p>m</p></td>
+<td><p>109</p></td>
+<td><p>6D</p></td>
+<td><p>}</p></td>
+<td><p>125</p></td>
+<td><p>7D</p></td>
+</tr>
+<tr class="row-odd"><td><p>N</p></td>
+<td><p>78</p></td>
+<td><p>4E</p></td>
+<td><p>^</p></td>
+<td><p>94</p></td>
+<td><p>5E</p></td>
+<td><p>n</p></td>
+<td><p>110</p></td>
+<td><p>6E</p></td>
+<td><p>~</p></td>
+<td><p>126</p></td>
+<td><p>7E</p></td>
+</tr>
+<tr class="row-even"><td><p>O</p></td>
+<td><p>79</p></td>
+<td><p>4F</p></td>
+<td><p>_</p></td>
+<td><p>95</p></td>
+<td><p>5F</p></td>
+<td><p>o</p></td>
+<td><p>111</p></td>
+<td><p>6F</p></td>
+<td><p>DEL</p></td>
+<td><p>127</p></td>
+<td><p>7F</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="iso-8859">
+<h2><span class="section-number">7.2. </span>ISO 8859<a class="headerlink" href="#iso-8859" title="Link to this heading">¶</a></h2>
+<p>Normally, the computers store the information as a collection of 8 bits (1 Byte). Since the ASCII standard defines only 128 characters, people thought the remaining 128 characters can be used to represent characters from a different language family. <em>ISO-8859</em> is a family of single-byte encoding schemes used to represent alphabets that can be represented within the range of 127 to 255. This is an eight-bit extension to ASCII developed by ISO (the International Organization for Standardization). These various alphabets are defined as “parts” in the format ISO-8859-n, the most familiar of these likely being ISO-8859-1 aka ‘Latin-1’ , which contained characters sufficient for the most common Western European languages (191 characters) . Variations were standardized for other languages as well: ISO 8859-2 for Eastern European languages and ISO 8859-5 for Cyrillic languages, for example.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Latin-1 is occasionally, though imprecisely, referred to as Extended ASCII. This is because the first 128 characters of its set are identical to the US ASCII standard. The remainder of the set contains accented characters and symbols. The most popular is ISO 8859-1, also called ISO Latin 1</p>
+</div>
+<p>The drawback to this encoding scheme is its inability to accommodate languages comprised of more than 128 symbols, or to safely display more than one family of symbols at one time.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When a particular character of ASCII or ISO 8859 character set is represented in computers, the same assigned 8 bit value representing the character is used to store the character in computer.</p>
+</div>
+</section>
+<section id="unicode-ucs">
+<h2><span class="section-number">7.3. </span>Unicode &amp; UCS<a class="headerlink" href="#unicode-ucs" title="Link to this heading">¶</a></h2>
+<p>ASCII, LATIN1 and SJIS are common encodings that cannot encode all characters of the world languages. In the late 1980s, there have been two independent attempts to create a single unified character set. One was the ISO 10646 project of the <strong>International Organization for Standardization (ISO)</strong>, the other was the <strong>Unicode Project</strong> organized by a consortium of (initially mostly US) manufacturers of multi-lingual software. Fortunately, the participants of both projects realized in around 1991 that two different unified character sets is not exactly what the world needs. They joined their efforts and worked together on creating a single code table. Both projects still exist and publish their respective standards independently, however the Unicode Consortium and ISO/IEC JTC1/SC2 have agreed to keep the code tables of the Unicode and ISO 10646 standards compatible and they closely coordinate any further extensions. Unicode 1.1 corresponded to ISO 10646-1:1993, Unicode 3.0 corresponded to ISO 10646-1:2000, Unicode 3.2 added ISO 10646-2:2001, and Unicode 4.0 corresponds to ISO 10646:2003, and Unicode 5.0 corresponds to ISO 10646:2003 plus its amendments 1–3. All Unicode versions since 2.0 are compatible, only new characters will be added, no existing characters will be removed or renamed in the future.</p>
+<p>The international standard ISO 10646 defines the term Universal Character Set (UCS) and refers to the Unicode characters defined by the Unicode consortium.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>UCS and Unicode only define code points, that is, a number which represents a character. How you store these code points in memory depends of the encoding that you are using.</p>
+</div>
+</section>
+<section id="code-points-and-encoding">
+<h2><span class="section-number">7.4. </span>Code Points and Encoding<a class="headerlink" href="#code-points-and-encoding" title="Link to this heading">¶</a></h2>
+<p>For Unicode text to be transmitted or stored, it must be encoded into a sequence of bytes. UCS and Unicode are first of all just code tables that assign integer numbers to characters. There exist several alternatives for how a sequence of such characters or their respective integer values can be represented as a sequence of bytes. The following are the different type of encoding schemes used to represent the UCS/Unicode characters in computer memory.</p>
+</section>
+<section id="utf">
+<h2><span class="section-number">7.5. </span>UTF<a class="headerlink" href="#utf" title="Link to this heading">¶</a></h2>
+<p>UTF is a family of multi-byte encoding schemes that can represent Unicode code points which can be reperesentative of up to 2^31 [roughly 2 billion] characters. UTF-8 is a flexible encoding system that uses between 1 and 4 bytes to represent the first 2^21 [roughly 2 million] code points.</p>
+<p>UTF-8 and UTF-16 are common encodings that can handle the entire range of characters. Both are variable length encodings where some characters take more bytes than others.</p>
+</section>
+<section id="utf-8">
+<h2><span class="section-number">7.6. </span>UTF-8<a class="headerlink" href="#utf-8" title="Link to this heading">¶</a></h2>
+<p>UTF-8 (8-bit Unicode Transformation Format) is a variable width character encoding capable of encoding all 1,112,064[nb 1] valid code points in Unicode using one to four 8-bit bytes. The encoding is defined by the Unicode Standard, and was originally designed by Ken Thompson and Rob Pike.</p>
+<p><em>UTF-8</em> is a multibyte encoding that can represent any Unicode character. ISO 8859-1 is a single-byte encoding that can represent the first 256 Unicode characters. Former is a variable-length encoding, latter single-byte fixed length encoding. Latin-1 encodes just the first 256 code points of the Unicode character set, whereas UTF-8 can be used to encode all code points. At physical encoding level, only codepoints 0 - 127 get encoded identically; code points 128 - 255 differ by becoming 2-byte sequence with UTF-8 whereas they are single bytes with Latin-1.</p>
+<p>As with UTF-8, 7-bit-safe ASCII remains unaffected regardless of the encoding family used.</p>
+<p>Long story short: any character with a code point/ordinal representation below 127, aka 7-bit-safe ASCII is represented by the same 1-byte sequence as most other single-byte encodings. Any character with a code point above 127 is represented by a sequence of two or more bytes, with the particular of encoding best explained here.</p>
+<p>ASCII has the interesting property that all ASCII sequences are valid UTF-8 sequences and encode the same characters.</p>
+<p>The UTF-8 encoding defined in ISO 10646-1:2000 Annex D and also described in RFC 3629 as well as section 3.9 of the Unicode 4.0 standard does not have these problems. It is clearly the way to go for using Unicode under Unix-style operating systems.</p>
+<p>UTF-8 has the following properties:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>UCS characters U+0000 to U+007F (ASCII) are encoded simply as bytes 0x00 to 0x7F (ASCII compatibility). This means that files and strings which contain only 7-bit ASCII characters have the same encoding under both ASCII and UTF-8.</p></li>
+<li><p>All UCS characters &gt;U+007F are encoded as a sequence of several bytes, each of which has the most significant bit set. Therefore, no ASCII byte (0x00-0x7F) can appear as part of any other character.</p></li>
+<li><p>The first byte of a multibyte sequence that represents a non-ASCII character is always in the range 0xC0 to 0xFD and it indicates how many bytes follow for this character. All further bytes in a multibyte sequence are in the range 0x80 to 0xBF. This allows easy resynchronization and makes the encoding stateless and robust against missing bytes.</p></li>
+<li><p>All possible 231 UCS codes can be encoded.</p></li>
+<li><p>UTF-8 encoded characters may theoretically be up to six bytes long, however 16-bit BMP characters are only up to three bytes long.</p></li>
+<li><p>The sorting order of Bigendian UCS-4 byte strings is preserved.</p></li>
+<li><p>The bytes 0xFE and 0xFF are never used in the UTF-8 encoding.</p></li>
+</ul>
+</div></blockquote>
+<p>The following byte sequences are used to represent a character. The sequence to be used depends on the Unicode number of the character:</p>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>U-00000000 – U-0000007F</p></td>
+<td><p>0xxxxxxx</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>U-00000080 – U-000007FF</p></td>
+<td><p>110xxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>U-00000800 – U-0000FFFF</p></td>
+<td><p>1110xxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>U-00010000 – U-001FFFFF</p></td>
+<td><p>11110xxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>U-00200000 – U-03FFFFFF</p></td>
+<td><p>111110xx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>U-04000000 – U-7FFFFFFF</p></td>
+<td><p>1111110x</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+<td><p>10xxxxxx</p></td>
+</tr>
+</tbody>
+</table>
+<p>The xxx bit positions are filled with the bits of the character code number in binary representation. The rightmost x bit is the least-significant bit. Only the shortest possible multibyte sequence which can represent the code number of the character can be used. Note that in multibyte sequences, the number of leading 1 bits in the first byte is identical to the number of bytes in the entire sequence.</p>
+<p>Examples: The Unicode character U+00A9 = 1010 1001 (copyright sign) is encoded in UTF-8 as</p>
+<blockquote>
+<div><p>11000010 10101001 = 0xC2 0xA9</p>
+</div></blockquote>
+<p>and character U+2260 = 0010 0010 0110 0000 (not equal to) is encoded as:</p>
+<blockquote>
+<div><p>11100010 10001001 10100000 = 0xE2 0x89 0xA0</p>
+</div></blockquote>
+<p>The official name and spelling of this encoding is UTF-8, where UTF stands for UCS Transformation Format. Please do not write UTF-8 in any documentation text in other ways (such as utf8 or UTF_8), unless of course you refer to a variable name and not the encoding itself.</p>
+<p>An important note for developers of UTF-8 decoding routines: For security reasons, a UTF-8 decoder must not accept UTF-8 sequences that are longer than necessary to encode a character. For example, the character U+000A (line feed) must be accepted from a UTF-8 stream only in the form 0x0A, but not in any of the following five possible overlong forms:</p>
+<blockquote>
+<div><p>0xC0 0x8A
+0xE0 0x80 0x8A
+0xF0 0x80 0x80 0x8A
+0xF8 0x80 0x80 0x80 0x8A
+0xFC 0x80 0x80 0x80 0x80 0x8A</p>
+</div></blockquote>
+<p>Both the UCS and Unicode standards are first of all large tables that assign to every character an integer number. If you use the term “UCS”, “ISO 10646”, or “Unicode”, this just refers to a mapping between characters and integers. This does not yet specify how to store these integers as a sequence of bytes in memory.</p>
+<p>ISO 10646-1 defines the UCS-2 and UCS-4 encodings. These are sequences of 2 bytes and 4 bytes per character, respectively.</p>
+<p><a class="reference external" href="http://www.fileformat.info/info/unicode/utf8.htm">http://www.fileformat.info/info/unicode/utf8.htm</a></p>
+<blockquote>
+<div><p>ASCII: 7 bits. 128 code points.</p>
+<p>ISO-8859-1: 8 bits. 256 code points.</p>
+<p>UTF-8: 8-32 bits (1-4 bytes). 1,112,064 code points.</p>
+</div></blockquote>
+<p>Both ISO-8859-1 and UTF-8 are backwards compatible with ASCII, but UTF-8 is not backwards compatible with ISO-8859-1:</p>
+<p>Latin-1, also called ISO-8859-1, is an 8-bit character set endorsed by the International Organization for Standardization (ISO) and represents the alphabets of Western European languages</p>
+<dl class="simple">
+<dt>UTF-8 Encoding</dt><dd><p>UTF-8 is a compromise character encoding that can be as compact as ASCII (if the file is just plain English text) but can also contain any unicode characters (with some increase in file size).</p>
+</dd>
+</dl>
+<p>UTF stands for Unicode Transformation Format. The ‘8’ means it uses 8-bit blocks to represent a character. The number of blocks needed to represent a character varies from 1 to 4.</p>
+<p>One of the really nice features of UTF-8 is that it is compatible with nul-terminated strings. No character will have a nul (0) byte when encoded. This means that C code that deals with char[] will “just work”.</p>
+<p>UCS and Unicode are first of all just code tables that assign integer numbers to characters. There exist several alternatives for how a sequence of such characters or their respective integer values can be represented as a sequence of bytes. The two most obvious encodings store Unicode text as sequences of either 2 or 4 bytes sequences. The official terms for these encodings are UCS-2 and UCS-4, respectively. Unless otherwise specified, the most significant byte comes first in these (Bigendian convention). An ASCII or Latin-1 file can be transformed into a UCS-2 file by simply inserting a 0x00 byte in front of every ASCII byte. If we want to have a UCS-4 file, we have to insert three 0x00 bytes instead before every ASCII byte.</p>
+<p>The official name and spelling of this encoding is UTF-8, where UTF stands for UCS Transformation Format.
+Both the UCS and Unicode standards are first of all large tables that assign to every character an integer number. If you use the term “UCS”, “ISO 10646”, or “Unicode”, this just refers to a mapping between characters and integers. This does not yet specify how to store these integers as a sequence of bytes in memory.</p>
+<p>ISO 10646-1 defines the UCS-2 and UCS-4 encodings. These are sequences of 2 bytes and 4 bytes per character, respectively.</p>
+<p>In order to allow the automatic detection of the byte order, it has become customary on some platforms (notably Win32) to start every Unicode file with the character U+FEFF (ZERO WIDTH NO-BREAK SPACE), also known as the Byte-Order Mark (BOM). Its byte-swapped equivalent U+FFFE is not a valid Unicode character, therefore it helps to unambiguously distinguish the Bigendian and Littleendian variants of UTF-16 and UTF-32.</p>
+<p>Unicode Private Use Areas (PUC) Range : U+E000 to U+F8FF</p>
+</section>
+<section id="ucs">
+<h2><span class="section-number">7.7. </span>UCS<a class="headerlink" href="#ucs" title="Link to this heading">¶</a></h2>
+<p>The two most obvious encodings store Unicode text as sequences of either 2 or 4 bytes sequences. The official terms for these encodings are UCS-2 and UCS-4, respectively. Unless otherwise specified, the most significant byte comes first in these (Bigendian convention). An ASCII or Latin-1 file can be transformed into a UCS-2 file by simply inserting a 0x00 byte in front of every ASCII byte. If we want to have a UCS-4 file, we have to insert three 0x00 bytes instead before every ASCII byte.
+Using UCS-2 (or UCS-4) under Unix would lead to very severe problems. Strings with these encodings can contain as parts of many wide characters bytes like “0” or “/” which have a special meaning in filenames and other C library function parameters. In addition, the majority of UNIX tools expects ASCII files and cannot read 16-bit words as characters without major modifications. For these reasons, UCS-2 is not a suitable external encoding of Unicode in filenames, text files, environment variables, etc.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Mojibake (文字化け; IPA: [mod͡ʑibake]) is the garbled text that is the result of text being decoded using an unintended character encoding. The result is a systematic replacement of symbols with completely unrelated ones, often from a different writing system.</p>
+</div>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../index.html">Vinu Raja Kumar C</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="sphinx-setup.html">1. Sphinx + Read The Docs + Github</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphics3D.html">2. 3D Graphics programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="altium.html">3. Altium</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atom.html">4. Atom Packages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-programmer.html">5. AVRDUDE + AVRISP mkII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-fuse-attiny84.html">6. AVR ATtiny84 Fuse configuration</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">7. Character sets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="codeblocks.html">8. Code::Blocks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gcc.html">9. GNU Compiler Collection (GCC)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mingwcygwin.html">10. MinGW Vs CygWin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="miktexoffline.html">11. MiKTeX packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="OpenGL.html">12. OpenGL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PCSolutions.html">13. PC Common Issues &amp; Solutions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pythonoffline.html">14. Python packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solidworks.html">15. Solidworks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="libraries.html">16. Static and Dynamic Libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="XBee.html">17. XBee/XBee-PRO Series 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="youtube-dl.html">18. Youtube videos download offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test.html">19. Test Page</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="avr-fuse-attiny84.html" title="previous chapter"><span class="section-number">6. </span>AVR ATtiny84 Fuse configuration</a></li>
+      <li>Next: <a href="codeblocks.html" title="next chapter"><span class="section-number">8. </span>Code::Blocks</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2023, Vinu Raja Kumar C.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.2.3</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/contents/charenc.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

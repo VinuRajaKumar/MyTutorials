@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>9. ESP-IDF in VSCODE without the ESP-IDF extension &#8212; Vinu Raja Kumar C 1.0.1 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b20cc3f5" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=de470f4d" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/dark_alabaster.css?v=319a3d43" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/key.css?v=1d396913" />
+    <script src="../_static/documentation_options.js?v=292eb321"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="10. GNU Compiler Collection (GCC)" href="gcc.html" />
+    <link rel="prev" title="8. Code::Blocks" href="codeblocks.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="esp-idf-in-vscode-without-the-esp-idf-extension">
+<h1><span class="section-number">9. </span>ESP-IDF in VSCODE without the ESP-IDF extension<a class="headerlink" href="#esp-idf-in-vscode-without-the-esp-idf-extension" title="Link to this heading">¶</a></h1>
+<ol class="arabic simple">
+<li><dl class="simple">
+<dt>Install esp-idf<span class="classifier">esp-idf-tools-setup-offline-5.4.1.exe. It creates</span></dt><dd><ul class="simple">
+<li><p>a shortcut “ESP-IDF 5.4 CMD” in Desktop.</p></li>
+<li><p>an Environmental variable “IDF_TOOLS_PATH” and set it to “C:Espressif”. This is actually a shortcut to “C:Espressifidf_cmd_init.bat esp-idf-ad5d4ae340c39bc556afa783e091e773”</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ol>
+<p>This batchfile “C:Espressifidf_cmd_init.bat” initializes the ESP32 Environment. The argument “esp-idf-ad5d4ae340c39bc556afa783e091e773” is located in JSON file “C:Espressifesp_idf.json” as</p>
+<blockquote>
+<div><div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="nt">&quot;idfInstalled&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="nt">&quot;esp-idf-ad5d4ae340c39bc556afa783e091e773&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;5.4&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;python&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;C:/Espressif/python_env/idf5.4_py3.11_env/Scripts/python.exe&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;C:/Espressif/frameworks/esp-idf-v5.4.1/&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>Typically, the ESP-IDF command prompt is opened by double clicking the shortcut ESP-IDF 5.4 CMD.</p>
+<ol class="arabic simple" start="2">
+<li><p>In order to emulate this behaviour in VSCODE, Create a JSON inside your-project/.vscode/settings.json with the below contents</p></li>
+</ol>
+<blockquote>
+<div><div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;terminal.integrated.profiles.windows&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;ESP-IDF CMD&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">&quot;path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;C:\\Windows\\System32\\cmd.exe&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                </span><span class="s2">&quot;/k&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">&quot;call C:\\Espressif\\idf_cmd_init.bat esp-idf-ad5d4ae340c39bc556afa783e091e773 &amp;&amp; cd /d \&quot;${workspaceFolder}\&quot;&quot;</span>
+<span class="w">          </span><span class="p">]</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;terminal.integrated.defaultProfile.windows&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ESP-IDF CMD&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;files.associations&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;esp_system.h&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;c&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;freertos.h&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;c&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;esp_flash.h&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;c&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;C_Cpp.intelliSenseEngine&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Tag Parser&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>There is no direct way to automatically invoke this when the workspace is opened. After opening the workspace, we need to open a new Terminal and that would start with this initialization.</p>
+<ol class="arabic simple" start="3">
+<li><p>Create a JSON inside your-project/.vscode/tasks.json with the below contents</p></li>
+</ol>
+<blockquote>
+<div><div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2.0.0&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;tasks&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Run ESP-IDF Init&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;shell&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;command&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;C:\\Espressif\\idf_cmd_init.bat&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;esp-idf-ad5d4ae340c39bc556afa783e091e773&quot;</span><span class="p">],</span>
+<span class="w">          </span><span class="nt">&quot;problemMatcher&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>Add this under .vscode/c_cpp_properties.json</p>
+<blockquote>
+<div><div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;configurations&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ESP-IDF&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;compilerPath&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;${env:IDF_TOOLS_PATH}/tools/xtensa-esp-elf/esp-14.2.0_20241119/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc.exe&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;cStandard&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;c11&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;cppStandard&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;c++17&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;intelliSenseMode&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;windows-gcc-x64&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;includePath&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                </span><span class="s2">&quot;${workspaceFolder}/**&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">&quot;${workspaceFolder}/build/esp-idf&quot;</span>
+<span class="w">                </span><span class="c1">//&quot;${workspaceFolder}/components/**&quot;,</span>
+<span class="w">          </span><span class="p">],</span>
+
+<span class="w">          </span><span class="nt">&quot;defines&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">          </span><span class="nt">&quot;browse&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;path&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                  </span><span class="s2">&quot;${workspaceFolder}/**&quot;</span><span class="p">,</span>
+<span class="w">                  </span><span class="s2">&quot;${env:IDF_TOOLS_PATH}/frameworks/esp-idf-v5.4.1/components/**&quot;</span>
+<span class="w">                </span><span class="p">],</span>
+<span class="w">                </span><span class="nt">&quot;limitSymbolsToIncludedHeaders&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">&quot;databaseFilename&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+<span class="w">          </span><span class="p">}</span>
+
+<span class="w">        </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>Originally, the intellisense feature was not working, After the modifications based on <a class="reference external" href="https://www.youtube.com/watch?v=sSqV480oU24">https://www.youtube.com/watch?v=sSqV480oU24</a>
+Why “C_Cpp.intelliSenseEngine”: “Tag Parser” Fixes ESP-IDF IntelliSense in VSCode
+———————————————————————————
+When working with ESP-IDF in VSCode, the default IntelliSense engine (“Default”) relies on the Microsoft C/C++ extension to parse your project’s configuration (e.g., compile_commands.json, sdkconfig, include paths). However, ESP-IDF’s complex build system and non-standard project structure often confuse the default engine. Here’s why switching to the Tag Parser helps:
+1. Default IntelliSense Engine (“Default”) Issues
+————————————————-
+Dependency on compile_commands.json:
+The default engine tries to use compile_commands.json (generated by ESP-IDF’s build system) to infer include paths and macros. However:
+ESP-IDF’s build system generates this file only after a successful build.
+If the file is missing or outdated, IntelliSense fails to resolve headers (e.g., #include “freertos/FreeRTOS.h”).
+SDK Configuration (sdkconfig) Problems:
+ESP-IDF uses sdkconfig to define macros (e.g., CONFIG_FREERTOS_ENABLE_STATIC_TASK_CLEAN_UP). The default engine may not automatically detect these.
+Recursive Includes:
+ESP-IDF has nested header paths (e.g., components/esp_system/include). The default engine sometimes misses these unless explicitly configured.</p>
+<section id="how-the-tag-parser-works">
+<h2><span class="section-number">9.1. </span>2. How the Tag Parser Works<a class="headerlink" href="#how-the-tag-parser-works" title="Link to this heading">¶</a></h2>
+<p>Simpler, File-Based Analysis:
+The Tag Parser scans your open files and generates a symbol database (like ctags), ignoring complex build-system dependencies. It:
+* Doesn’t require compile_commands.json.
+* Tolerates missing or incomplete build configurations.
+* Works even if the project hasn’t been built yet.</p>
+<p>Trade-offs:
+* Less accurate than the default engine (may miss some macros or defines).
+* No semantic awareness of ESP-IDF’s Kconfig options (sdkconfig).
+* Still resolves basic includes and symbols, which is often enough for development.</p>
+<section id="project-structure">
+<h3><span class="section-number">9.1.1. </span>Project Structure<a class="headerlink" href="#project-structure" title="Link to this heading">¶</a></h3>
+<blockquote>
+<div><ul>
+<li><dl>
+<dt>myProject/</dt><dd><ul>
+<li><p>CMakeLists.txt</p></li>
+<li><p>sdkconfig</p></li>
+<li><dl>
+<dt>components/ - component1/ - CMakeLists.txt</dt><dd><blockquote>
+<div><ul class="simple">
+<li><p>Kconfig</p></li>
+<li><p>src1.c</p></li>
+</ul>
+</div></blockquote>
+<ul class="simple">
+<li><dl class="simple">
+<dt>component2/ - CMakeLists.txt</dt><dd><ul>
+<li><p>Kconfig</p></li>
+<li><p>src1.c</p></li>
+<li><p>include/ - component2.h</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>main/       - CMakeLists.txt</dt><dd><ul class="simple">
+<li><p>src1.c</p></li>
+<li><p>src2.c</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><p>build/</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>project_name/
+├── CMakeLists.txt              (Root project CMake file)
+├── sdkconfig                   (Default SDK configuration file)
+├── components/                 (Directory for custom components)
+│   └── ps2_controller/         (Your custom component)
+│       ├── CMakeLists.txt      (Component CMake file)
+│       ├── Kconfig             (Component configuration options)
+│       ├── ps2_controller.c    (Source file)
+│       └── include/            (Public headers)
+│           └── ps2_controller.h
+├── main/                       (Main application directory)
+│   ├── CMakeLists.txt          (Main component CMake file)
+│   └── main.c                  (Your main application file)
+└── build/                      (Generated build files - created after compilation)
+</pre></div>
+</div>
+<p>5. Set the target :: idf.py set-target &lt;target&gt;
+To know the available targets :: idf.py –list-targets</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>idf.py<span class="w"> </span>set-target<span class="w"> </span>esp32s3
+idf.py<span class="w"> </span>build
+idf.py<span class="w"> </span>-p<span class="w"> </span>com7<span class="w"> </span>flash<span class="w"> </span>monitor
+idf.py<span class="w"> </span>monitor
+</pre></div>
+</div>
+</div></blockquote>
+<p>The ESP-IDF build system does not support spaces in the paths to either ESP-IDF or to projects.</p>
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../index.html">Vinu Raja Kumar C</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="sphinx-setup.html">1. Sphinx + Read The Docs + Github</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphics3D.html">2. 3D Graphics programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="altium.html">3. Altium</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atom.html">4. Atom Packages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-programmer.html">5. AVRDUDE + AVRISP mkII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-fuse-attiny84.html">6. AVR ATtiny84 Fuse configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="charenc.html">7. Character sets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="codeblocks.html">8. Code::Blocks</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">9. ESP-IDF in VSCODE without the ESP-IDF extension</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gcc.html">10. GNU Compiler Collection (GCC)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mingwcygwin.html">11. MinGW Vs CygWin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="miktexoffline.html">12. MiKTeX packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="OpenGL.html">13. OpenGL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PCSolutions.html">14. PC Common Issues &amp; Solutions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pythonoffline.html">15. Python packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solidworks.html">16. Solidworks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="libraries.html">17. Static and Dynamic Libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="XBee.html">18. XBee/XBee-PRO Series 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="youtube-dl.html">19. Youtube videos download offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test.html">20. Test Page</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="codeblocks.html" title="previous chapter"><span class="section-number">8. </span>Code::Blocks</a></li>
+      <li>Next: <a href="gcc.html" title="next chapter"><span class="section-number">10. </span>GNU Compiler Collection (GCC)</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2023, Vinu Raja Kumar C.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.2.3</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/contents/espidfinvscode.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

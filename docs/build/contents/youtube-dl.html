@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>19. Youtube videos download offline &#8212; Vinu Raja Kumar C 1.0.1 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b20cc3f5" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=de470f4d" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/dark_alabaster.css?v=319a3d43" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/key.css?v=1d396913" />
+    <script src="../_static/documentation_options.js?v=292eb321"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="20. Test Page" href="test.html" />
+    <link rel="prev" title="18. XBee/XBee-PRO Series 1" href="XBee.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="youtube-videos-download-offline">
+<h1><span class="section-number">19. </span>Youtube videos download offline<a class="headerlink" href="#youtube-videos-download-offline" title="Link to this heading">¶</a></h1>
+<p><a class="reference external" href="https://github.com/yt-dlp/yt-dlp">YT-DLP</a> is a opensource command line utility to help download youtube videos in various formats.</p>
+<section id="installation">
+<h2><span class="section-number">19.1. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<p>The executable can be directly downloaded from <a class="reference external" href="https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe">here</a>. However, you need to manually download the executable, everytime you want to update it. The elegant solution is to install and update the utility from Python command line using the PIP installer.</p>
+<ol class="arabic simple">
+<li><p>Install Python</p></li>
+</ol>
+<ul class="simple">
+<li><p>Download <a class="reference external" href="https://www.python.org/downloads/">Python 3.x</a> and run the installer.</p></li>
+<li><p>Install Python to the default location.</p></li>
+<li><p>Add the Python executable folder to the system path (At the end of installation, Select the optional checkbox to automatically add the Python folder to the system path)</p></li>
+</ul>
+<ol class="arabic simple" start="2">
+<li><p>Install yt-dlp</p></li>
+</ol>
+<ul class="simple">
+<li><p>Once the path is added to the command line the following commands can be executed from the command line.</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>yt-dlp
+pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>yt-dlp
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>Install <a class="reference external" href="https://www.ffmpeg.org/download.html">FFmpeg</a></p></li>
+</ol>
+<p>You can merge the video and audio of two formats into a single file using <code class="docutils literal notranslate"><span class="pre">-f</span> <span class="pre">&lt;video-format&gt;+&lt;audio-format&gt;</span></code>. This requires ffmpeg software.</p>
+<ul class="simple">
+<li><p>Download the static library from <a class="reference external" href="https://ffmpeg.zeranoe.com/builds/">https://ffmpeg.zeranoe.com/builds/</a></p></li>
+<li><p>Place the extracted contents in a folder.</p></li>
+<li><p><a class="reference external" href="https://www.java.com/en/download/help/path.xml">Set your PATH environment variable</a> to point to the directory in which the ffmeg.exe is located.</p></li>
+</ul>
+</section>
+<section id="commands">
+<h2><span class="section-number">19.2. </span>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Display Version</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>--version
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Display help</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>--help
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Display available video formats</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>-F<span class="w"> </span>youtube-link
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Extract only audio and store in <code class="docutils literal notranslate"><span class="pre">D:/youtube</span></code> folder</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>--extract-audio<span class="w"> </span>--audio-format<span class="w"> </span>mp3<span class="w"> </span>-c<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;D:/youtube/%(title)s.%(ext)s&quot;</span><span class="w"> </span>youtube-link
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Download 720p video</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>-v<span class="w"> </span>-f<span class="w"> </span><span class="m">22</span><span class="w"> </span>-c<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;D:/youtube/%(title)s.%(ext)s&quot;</span><span class="w"> </span>youtube-link
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Download 720p video or best available format</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>-v<span class="w"> </span>-f<span class="w"> </span><span class="m">22</span>/bestvideo<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>mp4<span class="o">]</span>+bestaudio<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>m4a<span class="o">]</span><span class="w"> </span>-c<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;D:/youtube/%(title)s.%(ext)s&quot;</span><span class="w"> </span>youtube-link
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Download 1080p or 720p video or best available format</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>-v<span class="w"> </span>-f<span class="w"> </span><span class="m">137</span>+140/22/bestvideo<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>mp4<span class="o">]</span>+bestaudio<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>m4a<span class="o">]</span><span class="w"> </span>-c<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;G:/youtube/%(title)s.%(ext)s&quot;</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Generate a list of files available in a playlist</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>-s<span class="w"> </span>--skip-download<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;%(playlist_index)03d %(title)s.%(ext)s&quot;</span><span class="w"> </span>--get-filename<span class="w">  </span>youtube-link<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">&quot;D:\youtube\fileslist.txt&quot;</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Download videos from a playlist</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>-v<span class="w"> </span>-f<span class="w"> </span><span class="m">22</span>/bestvideo<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>mp4<span class="o">]</span>+bestaudio<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>m4a<span class="o">]</span><span class="w"> </span>-c<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;D:/youtube/%(playlist)s/%(playlist_index)02d %(title)s.%(ext)s&quot;</span><span class="w"> </span>--playlist-start<span class="w"> </span><span class="m">1</span><span class="w"> </span>--playlist-end<span class="w"> </span><span class="m">5</span><span class="w">  </span>youtube-link
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Download videos from URLs mentioned in <code class="docutils literal notranslate"><span class="pre">D:/youtube/fileslist.txt</span></code></p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yt-dlp<span class="w"> </span>-v<span class="w"> </span>-f<span class="w"> </span><span class="m">22</span>/bestvideo<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>mp4<span class="o">]</span>+bestaudio<span class="o">[</span><span class="nv">ext</span><span class="o">=</span>m4a<span class="o">]</span><span class="w"> </span>-c<span class="w"> </span>-o<span class="w"> </span><span class="s2">&quot;D:/youtube/%(autonumber)02d %(title)s.%(ext)s&quot;</span><span class="w"> </span>--autonumber-start<span class="w"> </span><span class="m">1</span><span class="w"> </span>--batch-file<span class="w"> </span><span class="s2">&quot;D:/youtube/fileslist.txt&quot;</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../index.html">Vinu Raja Kumar C</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="sphinx-setup.html">1. Sphinx + Read The Docs + Github</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphics3D.html">2. 3D Graphics programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="altium.html">3. Altium</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atom.html">4. Atom Packages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-programmer.html">5. AVRDUDE + AVRISP mkII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-fuse-attiny84.html">6. AVR ATtiny84 Fuse configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="charenc.html">7. Character sets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="codeblocks.html">8. Code::Blocks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="espidfinvscode.html">9. ESP-IDF in VSCODE without the ESP-IDF extension</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gcc.html">10. GNU Compiler Collection (GCC)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mingwcygwin.html">11. MinGW Vs CygWin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="miktexoffline.html">12. MiKTeX packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="OpenGL.html">13. OpenGL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PCSolutions.html">14. PC Common Issues &amp; Solutions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pythonoffline.html">15. Python packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solidworks.html">16. Solidworks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="libraries.html">17. Static and Dynamic Libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="XBee.html">18. XBee/XBee-PRO Series 1</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">19. Youtube videos download offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test.html">20. Test Page</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="XBee.html" title="previous chapter"><span class="section-number">18. </span>XBee/XBee-PRO Series 1</a></li>
+      <li>Next: <a href="test.html" title="next chapter"><span class="section-number">20. </span>Test Page</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2023, Vinu Raja Kumar C.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.2.3</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/contents/youtube-dl.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

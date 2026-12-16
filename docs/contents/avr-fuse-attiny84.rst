@@ -83,5 +83,5 @@ AVRDUDE command
 
 
 
-.. |Check| unicode:: U+2705
-.. |Box| unicode:: U+274E
+.. |Check| unicode:: U+2714   .. ✔
+.. |Box|   unicode:: U+2718   .. ✘
