@@ -1,19 +1,19 @@
-===============================================
-ESP-IDF in VSCODE without the ESP-IDF extension
-===============================================
+=======
+ESP-IDF
+=======
 1. Install esp-idf : esp-idf-tools-setup-offline-5.4.1.exe. It creates 
 	- a shortcut "ESP-IDF 5.4 CMD" in Desktop.
 	- an Environmental variable "IDF_TOOLS_PATH" and set it to "C:\Espressif". This is actually a shortcut to "C:\Espressif\idf_cmd_init.bat esp-idf-ad5d4ae340c39bc556afa783e091e773"
 
 This batchfile "C:\Espressif\idf_cmd_init.bat" initializes the ESP32 Environment. The argument "esp-idf-ad5d4ae340c39bc556afa783e091e773" is located in JSON file "C:\Espressif\esp_idf.json" as
 
- .. code-block:: json
+.. code-block:: json
 
 	"idfInstalled": {
-        "esp-idf-ad5d4ae340c39bc556afa783e091e773": {
-            "version": "5.4",
-            "python": "C:/Espressif/python_env/idf5.4_py3.11_env/Scripts/python.exe",
-            "path": "C:/Espressif/frameworks/esp-idf-v5.4.1/"		
+		"esp-idf-ad5d4ae340c39bc556afa783e091e773": {
+			"version": "5.4",
+			"python": "C:/Espressif/python_env/idf5.4_py3.11_env/Scripts/python.exe",
+			"path": "C:/Espressif/frameworks/esp-idf-v5.4.1/"		
 		}
 	}
 
@@ -22,7 +22,7 @@ Typically, the ESP-IDF command prompt is opened by double clicking the shortcut 
 
 2. In order to emulate this behaviour in VSCODE, Create a JSON inside your-project/.vscode/settings.json with the below contents
 
- .. code-block:: json
+.. code-block:: json
  
 	{
 	  "terminal.integrated.profiles.windows": {
@@ -47,7 +47,7 @@ There is no direct way to automatically invoke this when the workspace is opened
 
 3. Create a JSON inside your-project/.vscode/tasks.json with the below contents
 
- .. code-block:: json
+.. code-block:: json
  
 	{
 	  "version": "2.0.0",
@@ -64,7 +64,7 @@ There is no direct way to automatically invoke this when the workspace is opened
 
 Add this under .vscode/c_cpp_properties.json
 
- .. code-block:: json
+.. code-block:: json
  
 	{
 	  "configurations": [
@@ -126,21 +126,6 @@ Trade-offs:
 Project Structure
 =================
 
-	- myProject/
-				- CMakeLists.txt
-				- sdkconfig
-				- components/ - component1/ - CMakeLists.txt
-											- Kconfig
-											- src1.c
-							  - component2/ - CMakeLists.txt
-											- Kconfig
-											- src1.c
-											- include/ - component2.h
-				- main/       - CMakeLists.txt
-							  - src1.c
-							  - src2.c
-				- build/
-
 .. code-block:: text
 
 	project_name/
@@ -162,7 +147,7 @@ Project Structure
 5. Set the target :: idf.py set-target <target>
 To know the available targets :: idf.py --list-targets
 
- .. code-block:: bash
+.. code-block:: bash
  
 	idf.py set-target esp32s3
 	idf.py build

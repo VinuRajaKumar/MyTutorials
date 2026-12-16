@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>11. MinGW Vs CygWin &#8212; Vinu Raja Kumar C 1.0.1 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b20cc3f5" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=de470f4d" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/dark_alabaster.css?v=319a3d43" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/key.css?v=1d396913" />
+    <script src="../_static/documentation_options.js?v=292eb321"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="12. MiKTeX packages offline installation (Windows)" href="miktexoffline.html" />
+    <link rel="prev" title="10. GNU Compiler Collection (GCC)" href="gcc.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="mingw-vs-cygwin">
+<h1><span class="section-number">11. </span>MinGW Vs CygWin<a class="headerlink" href="#mingw-vs-cygwin" title="Link to this heading">¶</a></h1>
+<p>Before understanding the difference between MinGW and CygWin, it is essential to know about POSIX.</p>
+<section id="posix">
+<h2><span class="section-number">11.1. </span>POSIX<a class="headerlink" href="#posix" title="Link to this heading">¶</a></h2>
+<p>According to <a class="reference external" href="https://en.wikipedia.org/wiki/POSIX">Wikipedia</a>, POSIX stands for <code class="docutils literal notranslate"><span class="pre">Portable</span> <span class="pre">Operating</span> <span class="pre">System</span> <span class="pre">Interface</span></code> and it is a family of standards specified by the IEEE Computer Society for maintaining compatibility between operating systems. POSIX defines the application programming interface (API), along with command line shells and utility interfaces, for software compatibility with variants of Unix and other operating systems. Basically it was a set of measures to ease the pain of development and usage of different flavours of UNIX by having a (mostly) common API and utilities.
+When you write your programs to rely on POSIX standards, you can be pretty sure to be able to port them easily among a large family of Unix derivatives (including Linux, but not limited to it!); POSIX is a good thing to have as such it eases the software development for maximum portability which it strives for.
+Mac OSX is Unix-based (and has been certified as such), and in accordance with this is POSIX compliant. POSIX guarantees that certain system calls will be available. Essentially, Mac satisfies the API required to be POSIX compliant, which makes it a POSIX OS.
+All versions of Linux are not POSIX-compliant. Kernel versions prior to 2.6 were not compliant, and today Linux isn’t officially POSIX-compliant because they haven’t gone out of their way to get certified (which will likely never happen). Regardless, Linux can be treated as a POSIX system for almost all intents and purposes. Linux adheres to the spec, but hasn’t certified yet</p>
+</section>
+<section id="cygwin">
+<h2><span class="section-number">11.2. </span>CygWin<a class="headerlink" href="#cygwin" title="Link to this heading">¶</a></h2>
+<p>Cygwin provides a POSIX compliant Unix-like environment to allow programs of Unix-like systems to be recompiled and run natively on Windows with minimal source code modifications by providing them with the same underlying POSIX API they would expect in those systems. Cygwin consists of two parts: <code class="docutils literal notranslate"><span class="pre">cygwin1.dll</span></code> a dynamic-link library (DLL) that serves as a Linux emulator providing a substantial part of the POSIX API functionality, and the tool set provides the Linux-like development environment. This capability helps developers to migrate applications from Unix or Linux to Windows-based systems, and makes it easier to support their applications running on the Windows platform. The name Cygwin was created from a combination of Cygnus and Windows.</p>
+<p>Cygwin does not provide a means for directly running GNU/Linux or other Unix binary executables under MS-Windows. In order to run such software using Cygwin, that software must be compiled from its sources. Cygwin provides all of the components needed to do this in most cases; most POSIX-compliant software, including X11 applications, can easily be ported to MS-Windows using Cygwin.</p>
+<p>In a nutshell, Cygwin is a combination of POSIX compatibility layer (encapsulated in cygwin1.dll) on top of windows API and a set of open source tool compiled with this dll to ease the recompilation of linux tools from source code to be able to run it on windows.</p>
+<p>The purpose of Cygwin is to make porting Unix-based applications to Windows much easier, by emulating many of the small details that Unix-based operating systems provide, and are documented by the POSIX standards.
+When you distribute your software, the recipient will need to run it along with the Cygwin run-time environment (provided by the file cygwin1.dll). which will act as a compatibility layer around your application, so that many of those Unix-specific paradigms can continue to be used.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The main reason why we have a POSIX emulation layer is that many of the common POSIX compilant function calls such as fork, which are available in *nix variants, are not available in Windows.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Cygwin and Mingw are not always interchangeable alternatives.</p>
+</div>
+</section>
+<section id="mingw">
+<h2><span class="section-number">11.3. </span>MinGW<a class="headerlink" href="#mingw" title="Link to this heading">¶</a></h2>
+<p>MinGW aims to simply be a Windows port of the GNU compiler tools, such as GCC, Make, Bash, and so on. It does not attempt to emulate or provide comprehensive compatibility with Unix, but instead it provides the minimum necessary environment to use GCC (the GNU compiler) and a small number of other tools on Windows. It does not have a Unix emulation layer like Cygwin, but as a result your application needs to specifically be programmed to be able to run in Windows, which may mean significant alteration if it was created to rely on being run in a standard Unix environment and uses Unix-specific features such as those mentioned earlier. By default, code compiled in MinGW’s GCC will compile to a native Windows X86 target, including .exe and .dll files, though you could also cross-compile with the right settings, since you are basically using the GNU compiler tools suite.</p>
+<p>MinGW is essentially an alternative to the Microsoft Visual C++ compiler and its associated linking/make tools. It may be possible in some cases to use MinGW to compile something that was intended for compiling with Microsoft Visual C++, with the right libraries and in some cases with other modifications.</p>
+<blockquote>
+<div><p>MinGW forked from version 1.3.3 of Cygwin. Although both Cygwin and MinGW can be used to port UNIX software to Windows, they have different approaches: Cygwin aims to provide a complete POSIX layer that provides emulations of several system calls and libraries that exist on Linux, UNIX, and the BSD variants. The POSIX layer runs on top of Windows, sacrificing performance where necessary for compatibility. Accordingly, this approach requires Windows programs written with Cygwin to run on top of a copylefted compatibility library that must be distributed with the program, along with the program’s source code. MinGW aims to provide native functionality and performance via direct Windows API calls. Unlike Cygwin, MinGW does not require a compatibility layer DLL and thus programs do not need to be distributed with source code.</p>
+<p>Because MinGW is dependent upon Windows API calls, it cannot provide a full POSIX API; it is unable to compile some UNIX applications that can be compiled with Cygwin. Specifically, this applies to applications that require POSIX functionality like fork(), mmap() or ioctl() and those that expect to be run in a POSIX environment. Applications written using a cross-platform library that has itself been ported to MinGW, such as SDL, wxWidgets, Qt, or GTK+, will usually compile as easily in MinGW as they would in Cygwin.</p>
+<p>The combination of MinGW and MSYS provides a small, self-contained environment that can be loaded onto removable media without leaving entries in the registry or files on the computer. Cygwin Portable provides a similar feature. By providing more functionality, Cygwin becomes more complicated to install and maintain.</p>
+<p>It is also possible to cross-compile Windows applications with MinGW-GCC under POSIX systems. This means that developers do not need a Windows installation with MSYS to compile software that will run on Windows without Cygwin.</p>
+</div></blockquote>
+</section>
+<section id="references">
+<h2><span class="section-number">11.4. </span>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<p><a class="reference external" href="https://unix.stackexchange.com/questions/11983/what-exactly-is-posix">https://unix.stackexchange.com/questions/11983/what-exactly-is-posix</a>
+<a class="reference external" href="https://stackoverflow.com/questions/1780599/what-is-the-meaning-of-posix">https://stackoverflow.com/questions/1780599/what-is-the-meaning-of-posix</a>
+<a class="reference external" href="http://cygwin.org/">http://cygwin.org/</a>
+<a class="reference external" href="https://stackoverflow.com/questions/22707447/what-is-cygwin-and-what-does-it-do">https://stackoverflow.com/questions/22707447/what-is-cygwin-and-what-does-it-do</a>
+<a class="reference external" href="https://stackoverflow.com/questions/771756/what-is-the-difference-between-cygwin-and-mingw/771774#771774">https://stackoverflow.com/questions/771756/what-is-the-difference-between-cygwin-and-mingw/771774#771774</a>
+<a class="reference external" href="http://www.mingw.org/wiki/MinGW">http://www.mingw.org/wiki/MinGW</a>
+<a class="reference external" href="https://en.wikipedia.org/wiki/MinGW#Comparison_with_Cygwin">https://en.wikipedia.org/wiki/MinGW#Comparison_with_Cygwin</a></p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../index.html">Vinu Raja Kumar C</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="sphinx-setup.html">1. Sphinx + Read The Docs + Github</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphics3D.html">2. 3D Graphics programming</a></li>
+<li class="toctree-l1"><a class="reference internal" href="altium.html">3. Altium</a></li>
+<li class="toctree-l1"><a class="reference internal" href="atom.html">4. Atom Packages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-programmer.html">5. AVRDUDE + AVRISP mkII</a></li>
+<li class="toctree-l1"><a class="reference internal" href="avr-fuse-attiny84.html">6. AVR ATtiny84 Fuse configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="charenc.html">7. Character sets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="codeblocks.html">8. Code::Blocks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="espidfinvscode.html">9. ESP-IDF in VSCODE without the ESP-IDF extension</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gcc.html">10. GNU Compiler Collection (GCC)</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">11. MinGW Vs CygWin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="miktexoffline.html">12. MiKTeX packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="OpenGL.html">13. OpenGL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="PCSolutions.html">14. PC Common Issues &amp; Solutions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pythonoffline.html">15. Python packages offline installation (Windows)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solidworks.html">16. Solidworks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="libraries.html">17. Static and Dynamic Libraries</a></li>
+<li class="toctree-l1"><a class="reference internal" href="XBee.html">18. XBee/XBee-PRO Series 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="youtube-dl.html">19. Youtube videos download offline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test.html">20. Test Page</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="gcc.html" title="previous chapter"><span class="section-number">10. </span>GNU Compiler Collection (GCC)</a></li>
+      <li>Next: <a href="miktexoffline.html" title="next chapter"><span class="section-number">12. </span>MiKTeX packages offline installation (Windows)</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2023, Vinu Raja Kumar C.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.2.3</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../_sources/contents/mingwcygwin.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

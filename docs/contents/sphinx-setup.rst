@@ -118,10 +118,25 @@ The above file indicates that there are two sub-pages ``sphinx-setup.rst`` & ``a
 - Run the following command inside the ``docs`` folder
 
 .. code-block:: console
-
-	$ sphinx-build -b html . build
 	
-This generates the HTML files inside the ``build`` folder. You can open the ``index.html`` page to preview your webpage.
+	$ cd D:\readthedocs\docs
+	$ sphinx-build -b html . _build\html -W --keep-going
+	
+.. note::
+	To regenerate the cached HTML rather than serving the unstyled build. 
+	
+	``$ sphinx-build -E -a -b html . _build\html -W --keep-going``
+
+
+This generates the HTML files inside the ``_build\html`` folder. You can open the ``index.html`` page to preview your webpage.
+
+or
+
+.. code-block:: console
+	
+	$ python -m http.server 8000 --directory _build\html
+
+
 
 6. Install git
 

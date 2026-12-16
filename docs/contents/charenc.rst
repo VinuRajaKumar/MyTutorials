@@ -9,7 +9,7 @@ ASCII
 
 .. note::
 
-	ASCII extends from 0 to 127 only. The MSB is always 0.
+	When an ASCII character is represented as a byte, its MSB is always 0 and its value can extent from o to 127 only. 
 
 
 .. table:: **ASCII CHART**
@@ -97,9 +97,6 @@ Normally, the computers store the information as a collection of 8 bits (1 Byte)
 
 The drawback to this encoding scheme is its inability to accommodate languages comprised of more than 128 symbols, or to safely display more than one family of symbols at one time.
 
-.. note::
-	
-	When a particular character of ASCII or ISO 8859 character set is represented in computers, the same assigned 8 bit value representing the character is used to store the character in computer.
 	
 Unicode & UCS
 =============

@@ -9,7 +9,7 @@ a) Press Alt+F11
 b) Double Click on a Worksheet
 c) Paste the below code and press F5.
 		
- .. code-block:: basic
+.. code-block:: basic
  
 		Sub reset()
 			On Error Resume Next
@@ -20,7 +20,7 @@ c) Paste the below code and press F5.
 
 (OR)
 
- .. code-block:: basic
+.. code-block:: basic
  
 		Public Sub MenuReset()
 			CommandBars("column").Reset
@@ -41,7 +41,7 @@ d) Double click the setting to change it to "false"
 
 a) Create a file policies.json with the following contents.
 		
- .. code-block:: json
+.. code-block:: json
  
 		{
 			"policies": {
@@ -82,7 +82,7 @@ b) Select "This PC" next to "Open File Explorer to"
 a) Open Command Prompt.
 b) Type the following command and press Enter
 
- .. code-block:: bash
+.. code-block:: bash
 
 	shutdown /f /r /o /t 0
 
@@ -92,13 +92,13 @@ a) Open Command Prompt.
 
 b) List installed windows updates
 
- .. code-block:: bash
+.. code-block:: bash
 
 	wmic qfe list brief /format:table
 
 b) Uninstall the HotFixID
 
- .. code-block:: bash
+.. code-block:: bash
  
 	wusa /uninstall /kb:HotFixID
 
@@ -123,3 +123,10 @@ robocopy c:\ d:\ /MIR /R:0 /W:0
 /R:0 = 0 retries for read/write failures
 /W:0 = 0 seconds between retries
 
+9. Windows 11 : Set Windows+E key to open “My Computer” or “This PC” instead of Quick Access
+############################################################################################
+
+a) Press WIN + E keyboard combination to open Windows Explorer (also known as “File Explorer).
+b) Click the View tab, and then click Options in the ribbon. This will open Folder Options dialog.
+c) Under General Tab, Select "This PC" next to "Open File Explorer to:"
+d) Executing the command "control.exe folders" in command prompt directly brings this Folder Options Dialog.
