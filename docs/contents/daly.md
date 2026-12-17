@@ -76,8 +76,6 @@ Table 1.4: J4 UART Connector
 If you are using a standard RC Li-Po battery pack with a JST-XH (2.50 mm pitch) balance plug (XHP-4), it will not plug directly into J1 without a JST-XH 4P to JST-PH 4P adapter cable).
 ```
 
-Across open-source repositories and solar hardware forums, the community has reverse-engineered two distinct communication protocols used by Daly Smart BMS and battery monitor units. Depending on your hardware generation, your monitor communicates over UART/RS485 (9600 bps, 8N1) or Bluetooth Low Energy (BLE) using either the Classic 0xA5 Protocol (13-byte frames, common on J/T/A/U/W/ND series) or the Newer 0xD2 Modbus Protocol (8-byte request frames, common on H/K/M/S series and newer active balancers).
-
 ## 1.3 UART Physical Interface & Serial Parameters
 
 The BMS unit communicates with a host controller ("Upper Computers") via an Universal Asynchronous Serial port (3.3V TTL UART).
@@ -85,25 +83,58 @@ The BMS unit communicates with a host controller ("Upper Computers") via an Univ
 * **Baud Rate:** `9600 bps`
 * **Data Framing:** `8-N-1` (8 data bits, no parity, 1 stop bit)
 * **Byte Order:** Big-Endian (Most Significant Byte first)
-* **Physical Pinout (Standard 4-pin JST UART / Bluetooth Port):**
-  * **Pin 1:** `GND` (Ground reference)
-  * **Pin 2:** `RX` (BMS Receive — connect to Host `TX`)
-  * **Pin 3:** `TX` (BMS Transmit — connect to Host `RX`)
-  * **Pin 4:** `VCC` (`3.3V` / `5V` auxiliary supply for Bluetooth dongle)
 
-*(Note: On models equipped with an RJ12 RS232 jack, the UART bus shares the same internal serial lines through an RS232 transceiver; therefore, the external LCD screen and RS232/UART host cannot transmit simultaneously.)*
-
+```{info}
 On Daly Smart BMS and battery monitor hardware, the RS232 port uses the exact same binary protocol and framing as the UART port, differing only in physical voltage levels (RS232 transceiver levels vs. 3.3V/5V TTL UART).
+```
 
 ### Command–Response Protocol
 
-The DALY BMS UART serial protocol is a deterministic, **master–slave request–response** binary protocol. The PC host acts as the sole bus master and initiates every exchange by transmitting a **13-byte fixed-length frame** to a target BMS board (`0x40` for board 1, computed as `0x3F + BoardNo`, supporting boards `1`–`32`), while the BMS responds with one or more 13-byte frames echoing the requested command ID:
+In industrial serial protocols (like Daly's), devices are split into two roles; 
 
-#### Frame Structure
+* Host: The device (your computer, ESP32, or phone app) that queries data and sends configuration commands. 
+* Target: The device (the Daly BMS or battery monitor itself) that executes commands and sends back replies.
 
-`[Start: 0xA5]` `[Host Addr]` `[Cmd ID]` `[Len: 0x08]` `[D0 D1 D2 D3 D4 D5 D6 D7]` `[Checksum]`
+The DALY BMS UART serial protocol is a deterministic, **request–response** binary protocol. The PC host acts as the sole bus master and initiates every exchange by transmitting a **13-byte fixed-length frame** to a target BMS board, while the BMS responds with one or more 13-byte frames echoing the requested command ID.
 
-Every standard frame begins with start byte `0xA5`, followed by the module/host address (`TX: 0x40..0x5F`, `RX: 0x01..0x20`, or `0xFF` in bootloader mode), the 1-byte Command ID (`CMD`), payload length byte `0x08`, an 8-byte data payload (`D[0]..D[7]`), and a 1-byte additive checksum (`sum(bytes[0..11]) & 0xFF`).
+#### Standard 13-Byte Daly UART Frame
+
+| Frame Index | Field                    | Request              | Response                  |
+| ---------- | ----------------------| ------------------- | ------------------------- |
+| 0          | Start Flag              	| 0xA5                 | 0xA5                      |
+| 1          | Address                  | `0x3F + BoardNo`     | `BoardNo`                 |
+| 2          | Command ID (`CMD`)       | 0x00–0xFF            | Echoes Command ID         |
+| 3          | Length (`LEN`)           | 0x08 (Fixed)         | 0x08 (Fixed)              |
+| 4..11      | Data Payload (`D[0..7]`) | 0x00 (Read)          | Payload Data              |
+| 12         | Checksum (`CHK`)         | sum(D[0..11]) & 0xFF | sum(D[0..11]) & 0xFF |
+
+Request Address formation
+
+```{list-table}
+* - Host PC
+  - `0x3F + BoardNo`
+  - `0x40` to `0x5F`
+* - Bluetooth
+  - `0x80`
+  - `0x80`
+```
+
+Request Address formation
+
+```{list-table}
+* - Host PC
+  - `BoardNo`
+  - `0x01` to `0x20`
+```
+
+
+```{note}
+"Upper Computer" (a literal translation of the Chinese industrial term 上位机, shàngwèijī) refers to the host device — your PC, microcontroller, Raspberry Pi, or script — that initiates and sends the commands.
+```
+
+```{note}
+The extended commands that provide full engineering access to change protection thresholds, firmware settings, and the RTC should have an address field set between `0x40` to `0x5F`.
+```
 
 - **Command Families:**
   - **READ Commands (`0x50`–`0x6A`, `0x90`–`0x99`, `0xD8`, `0xE0`–`0xE5` with `A5 5A`):** The host sends zero-padded read requests (`SendReadCmd` / `SendSearchCmd`). The BMS replies with either a single 13-byte telemetry/parameter frame or a numbered multi-frame burst (`D[0] = 1..N`).
@@ -113,45 +144,11 @@ Every standard frame begins with start byte `0xA5`, followed by the module/host 
 When a reply needs fewer than 8 bytes, the BMS overwrites only the bytes it needs in its previous reply and sends the rest unchanged. 
 ```
 
-** Standard 13-Byte Daly UART Frame **
+# 2 Daly BMS Command Reference
 
-| Byte Index | Field        				| Request      				| Response          		|
-| --------- | --------------------------	| -----------------------	| -----------------------	|
-| 0          | Start Flag   				| 0xA5         				| 0xA5              		|
-| 1          | Address      				| `0x3F + BoardNo` 			| `BoardNo`         		|
-| 2          | Command ID (`CMD`)			| 0x00–0xFF    				| Echoes Command ID 		|
-| 3          | Length (`LEN`) 				| 0x08 (Fixed) 				| 0x08 (Fixed)      		|
-| 4-11       | Data Payload (`D[0]..D[7]`)	| 0x00 (Read) 				| Payload Data      		|
-| 12         | Checksum (`CHK`)				| sum(D[0] .. D[11]) & 0xFF	| sum(D[0] .. D[11]) & 0xFF	|
+DalyBmsMonitorV2.4.5 is used for analysis of transaction in this article. The PCMaster.exe requires **Password** `20211115` to enable `admin` mode.
 
-
-```{note}
-"Upper Computer" (a literal translation of the Chinese industrial term 上位机, shàngwèijī) refers to the host device — your PC, microcontroller, Raspberry Pi, or script — that initiates and sends the commands.
-```
-
-In industrial serial protocols (like Daly's), devices are split into two roles:
-
-* Upper Computer (0x40 or 0x80): The host device (your computer, ESP32, or phone app) that queries data and sends configuration commands.
-* Lower Computer (0x01): The target device (the Daly BMS or battery monitor itself) that executes commands and sends back replies.
-
-• 0x40 (PC Upper Computer): Used by Daly's Windows desktop diagnostic software (BMS Monitor). Because the PC app has full engineering access to change protection thresholds, firmware settings, and the RTC, the BMS firmware checks for 0x40 before accepting extended commands (0x50–0x69, 0x10–0x21, and 0xE0–0xE3).
-• 0x80 (Bluetooth App / Display): Used by the mobile app and external LCD screen. The BMS restricts 0x80 mostly to basic read-only telemetry (0x90–0x98) and MOSFET toggles (0xD9/0xDA), ignoring low-level parameter writes if 0x80 is used instead of 0x40.
-So when your script or microcontroller acts as the host, setting Byte 1 to 0x40 tells the Daly monitor to treat your device as the privileged PC diagnostic tool.
-
-## Daly BMS Command Reference
-
-### Key Implementation Nuances & Discrepancies Verified in `PCMaster.exe`
-
-1. **Multi-byte Endianness:** All 16-bit and 32-bit integers are **big-endian** (`D[0]` is MSB).
-2. **Stale Buffer Reuse:** Unlike `SendReadCmd`, parameter setters (`0x11`, `0x1E`, `0x1F`, `0x20`, `0x22`, `0x24`, `0x25`, `0x26`, `0xD4`, `0xD5`, `0x00`, `0x06`, `0xD7`, `0xD8`) do **not** clear unused trailing bytes in before sending; unused TX bytes in the examples below are shown as `00`.
-3. **Extended Feature Read/Write Pattern (`0xE0`–`0xE5`):** READ (`A5 5A`) and WRITE (`5A A5`) share the same command ID and ACK parser (`CheckRead0xE*Ack`), except `0xE3` write (`SendSet0xE3Cmd`) puts `DateTime.Now` directly in `D[0..5]` + `08 08`, `0xE4` has no UI write path, and `CheckRead0xE5Ack` does not reset `m_RealSearchStep = 1` on `0x5A` write ACKs.
-7. **Password `20211115` Verification (`AdminForm`):** `PCMaster.MultiLanguage..cctor` sets `CheckPassword = "20211115"` (and `DefaultPassword = "000000"`). `AdminForm::Btn_Ok_Click` checks `tb_Password.Text.Trim() == CheckPassword` in plaintext to call `FrmMain::SetRunMode(true)` (enabling Admin UI buttons/tabs). It is strictly a PC-side UI lock; no password bytes are sent over serial.
-
----
-
-## 2. Consolidated Command Reference
-
-### 2.1 READ Commands (`0x50` – `0x54`, `0x56`, `0x57`, `0x59`– `0x6A`, `0x90`– `0x99`, `0xD8`)
+## 2.1 READ Commands (`0x50` – `0x54`, `0x56`, `0x57`, `0x59`– `0x6A`, `0x90`– `0x99`, `0xD8`)
 
 | Command | Description | Response |
 | :--- | :--- | :--- |
@@ -192,7 +189,7 @@ So when your script or microcontroller acts as the host, setting Byte 1 to 0x40 
 | [0x99](#command-0x99-type-read) | Active Equalizer Status, Current, Position & Sub-version | 1 Frame |
 | [0xD8](#command-0xd8-type-read) | Wakeup Sources & Relay Switch Status (polled in monitor loop) (???) | 1 Frame |
 
-### 2.2 READ Commands with D[0]=0xA5 D[1]=0x5A (`0xE0` – `0xE5`)
+## 2.2 READ Commands with D[0]=0xA5 D[1]=0x5A (`0xE0` – `0xE5`)
 
 | Command                                       | Description                               | Response |
 | :-------------------------------------------- | :---------------------------------------- | :------- |
@@ -203,7 +200,7 @@ So when your script or microcontroller acts as the host, setting Byte 1 to 0x40 
 | [0xE4](#command-0xe4-d00xa5-d10x5a-type-read) | Read Extended Hardware Version            | 1 Frame  |
 | [0xE5](#command-0xe5-d00xa5-d10x5a-type-read) | Read Heating Module Control State         | 1 Frame  |
 
-### 2.3 WRITE Commands (`0x00`, `0x06`, `0x10` – `0x14`, `0x16`, `0x17`, `0x19`– `0x27`, `0xD4`– `0xDD`, `0xE3`)
+## 2.3 WRITE Commands (`0x00`, `0x06`, `0x10` – `0x14`, `0x16`, `0x17`, `0x19`– `0x27`, `0xD4`– `0xDD`, `0xE3`)
 
 | Command                          | Description                                                  | Response  |
 | :------------------------------- | :----------------------------------------------------------- | :-------- |
@@ -242,7 +239,7 @@ So when your script or microcontroller acts as the host, setting Byte 1 to 0x40 
 | [0xDD](#command-0xdd-type-write) | Fan Output Control                                           | Yes (ACK) |
 | [0xE3](#command-0xe3-type-write) | Write PC Timestamp                                           | ACK Only  |
 
-### 2.4 WRITE Commands  (`.s19` Firmware download `0x01` – `0x05` & Modbus RTU `.bin` Firmware Upgrade 0x10)
+## 2.4 WRITE Commands  (`.s19` Firmware download `0x01` – `0x05` & Modbus RTU `.bin` Firmware Upgrade 0x10)
 
 | Command                                                      | Description                                            | Response       |
 | :----------------------------------------------------------- | :----------------------------------------------------- | :------------- |
@@ -253,7 +250,7 @@ So when your script or microcontroller acts as the host, setting Byte 1 to 0x40 
 | [0x05](#command-0x05-s19-upgrade-type-write)                 | Finish `.s19` Firmware Upgrade & Reboot                | Yes (Boot ACK) |
 | [0x10 0x0F (.bin)](#command-modbus-0x10-0x0f-bin-upgrade-type-write) | Modbus RTU `.bin` Firmware Upgrade                     | Modbus ACK     |
 
-### 2.5 WRITE Commands with D[0]=0x5A D[1]=0xA5 (`0xE0` – `0xE2`, `0xE5`)
+## 2.5 WRITE Commands with D[0]=0x5A D[1]=0xA5 (`0xE0` – `0xE2`, `0xE5`)
 
 | Command | Description | Response |
 | :--- | :--- | :--- |
@@ -262,15 +259,13 @@ So when your script or microcontroller acts as the host, setting Byte 1 to 0x40 
 | [0xE2](#command-0xe2-d00x5a-d10xa5-type-write) | Enable/Disable Short-Circuit Function | Yes (ACK) |
 | [0xE5](#command-0xe5-d00x5a-d10xa5-type-write) | Turn Heating Module On/Off | Yes (ACK) |
 
-### 2.6 Unimplemented
+## 2.6 Unimplemented
 
 | Command / Method |
 | :--- |
 | `0x15`, `0x18`, `0x55`, `0x58`, `0xD0`, `0xD1`, `0xD2` |
 
 ---
-
-## 3. Detailed READ Command Specifications (`0x50` – `0xE5`)
 
 ### Command: 0x50 Type: READ
 
@@ -281,8 +276,8 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[3] | Rated Pack Capacity | `((D[0]<<24) + (D[1]<<16) + (D[2]<<8) + D[3]) / 1000` | Ah |
-| D[4] to D[7] | Rated Pack Voltage | `((D[4]<<24) + (D[5]<<16) + (D[6]<<8) + D[7]) / 1000` | V |
+| D[0..3] | Rated Pack Capacity | `((D[0]<<24) + (D[1]<<16) + (D[2]<<8) + D[3]) / 1000` | Ah |
+| D[4..7] | Rated Pack Voltage | `((D[4]<<24) + (D[5]<<16) + (D[6]<<8) + D[7]) / 1000` | V |
 
 ---
 
@@ -315,8 +310,8 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[3] | Total Charge Ah | `(D[0] << 24) + (D[1] << 16) + (D[2] << 8) + D[3]` | Ah |
-| D[4] to D[7] | Total Discharge Ah | `(D[4] << 24) + (D[5] << 16) + (D[6] << 8) + D[7]` | Ah |
+| D[0..3] | Total Charge Ah | `(D[0] << 24) + (D[1] << 16) + (D[2] << 8) + D[3]` | Ah |
+| D[4..7] | Total Discharge Ah | `(D[4] << 24) + (D[5] << 16) + (D[6] << 8) + D[7]` | Ah |
 
 ---
 
@@ -334,7 +329,7 @@ Response
 | D[2] | Battery Production Year | `2000 + D[2]` | Year |
 | D[3] | Battery Production Month | `D[3]` | Month |
 | D[4] | Battery Production Day | `D[4]` | Day |
-| D[5] & D[6] | Sleep Time | `(D[5] << 8) + D[6]` | s |
+| D[5..6] | Sleep Time | `(D[5] << 8) + D[6]` | s |
 | D[7] | Current Wave (???) | `D[7] / 10` | A |
 
 ---
@@ -348,7 +343,7 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | Hardware / Index Number | 8-byte ASCII string | ASCII |
+| D[0..7] | Hardware / Index Number | 8-byte ASCII string | ASCII |
 
 ---
 
@@ -362,8 +357,8 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number | `1` to `7` | - |
-| D[1] to D[7] | IP | Frames `1..6`: 7 ASCII chars each (42) | ASCII |
-| D[1] to D[6] | IP | Frame `7`: 6 ASCII chars (42+6=48) | ASCII |
+| D[1..7] | IP | Frames `1..6`: 7 ASCII chars each (42) | ASCII |
+| D[1..6] | IP | Frame `7`: 6 ASCII chars (42+6=48) | ASCII |
 | D[7] | UNUSED in Frame 7 |  | - |
 
 ---
@@ -378,9 +373,9 @@ Response (5 Frames)
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number | `1` to `5` | - |
-| D[1] to D[7] | Battery Code | Frames `1..4`: 7 ASCII chars each (28) | ASCII |
-| D[1] to D[4] | Battery Code | Frame `5`: 4 ASCII chars (28+4=32) | ASCII |
-| D[5] to D[7] | UNUSED in Frame 5 |  | - |
+| D[1..7] | Battery Code | Frames `1..4`: 7 ASCII chars each (28) | ASCII |
+| D[1..4] | Battery Code | Frame `5`: 4 ASCII chars (28+4=32) | ASCII |
+| D[5..7] | UNUSED in Frame 5 |  | - |
 
 ---
 
@@ -393,10 +388,10 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Cell High Voltage Alarm L1 | `((D[0] << 8) + D[1]) / 1000` | V |
-| D[2] & D[3] | Cell High Voltage Alarm L2 | `((D[2] << 8) + D[3]) / 1000` | V |
-| D[4] & D[5] | Cell Low Voltage Alarm L1 | `((D[4] << 8) + D[5]) / 1000` | V |
-| D[6] & D[7] | Cell Low Voltage Alarm L2 | `((D[6] << 8) + D[7]) / 1000` | V |
+| D[0..1] | Cell High Voltage Alarm L1 | `((D[0] << 8) + D[1]) / 1000` | V |
+| D[2..3] | Cell High Voltage Alarm L2 | `((D[2] << 8) + D[3]) / 1000` | V |
+| D[4..5] | Cell Low Voltage Alarm L1 | `((D[4] << 8) + D[5]) / 1000` | V |
+| D[6..7] | Cell Low Voltage Alarm L2 | `((D[6] << 8) + D[7]) / 1000` | V |
 
 ---
 
@@ -409,10 +404,10 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Sum Voltage High L1 | `((D[0] << 8) + D[1]) / 10` | V |
-| D[2] & D[3] | Sum Voltage High L2 | `((D[2] << 8) + D[3]) / 10` | V |
-| D[4] & D[5] | Sum Voltage Low L1 | `((D[4] << 8) + D[5]) / 10` | V |
-| D[6] & D[7] | Sum Voltage Low L2 | `((D[6] << 8) + D[7]) / 10` | V |
+| D[0..1] | Sum Voltage High L1 | `((D[0] << 8) + D[1]) / 10` | V |
+| D[2..3] | Sum Voltage High L2 | `((D[2] << 8) + D[3]) / 10` | V |
+| D[4..5] | Sum Voltage Low L1 | `((D[4] << 8) + D[5]) / 10` | V |
+| D[6..7] | Sum Voltage Low L2 | `((D[6] << 8) + D[7]) / 10` | V |
 
 ---
 
@@ -425,10 +420,10 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Charge Current High Alarm L1 | `(30000 - ((D[0] << 8) + D[1])) / 10` | A |
-| D[2] & D[3] | Charge Current High Alarm L2 | `(30000 - ((D[2] << 8) + D[3])) / 10` | A |
-| D[4] & D[5] | Discharge Current High Alarm L1 | `(((D[4] << 8) + D[5]) - 30000) / 10` | A |
-| D[6] & D[7] | Discharge Current High Alarm L2 | `(((D[6] << 8) + D[7]) - 30000) / 10` | A |
+| D[0..1] | Charge Current High Alarm L1 | `(30000 - ((D[0] << 8) + D[1])) / 10` | A |
+| D[2..3] | Charge Current High Alarm L2 | `(30000 - ((D[2] << 8) + D[3])) / 10` | A |
+| D[4..5] | Discharge Current High Alarm L1 | `(((D[4] << 8) + D[5]) - 30000) / 10` | A |
+| D[6..7] | Discharge Current High Alarm L2 | `(((D[6] << 8) + D[7]) - 30000) / 10` | A |
 
 ---
 
@@ -461,10 +456,10 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | SOC High L1 | `((D[0] << 8) + D[1]) / 10` | % |
-| D[2] & D[3] | SOC High L2 | `(D[2] << 8) + D[3]) / 10`  | % |
-| D[4] & D[5] | SOC Low L1 | `((D[4] << 8) + D[5]) / 10` | % |
-| D[6] & D[7] | SOC Low L2 | `((D[6] << 8) + D[7]) / 10` | % |
+| D[0..1] | SOC High L1 | `((D[0] << 8) + D[1]) / 10` | % |
+| D[2..3] | SOC High L2 | `(D[2] << 8) + D[3]) / 10`  | % |
+| D[4..5] | SOC Low L1 | `((D[4] << 8) + D[5]) / 10` | % |
+| D[6..7] | SOC Low L2 | `((D[6] << 8) + D[7]) / 10` | % |
 
 ---
 
@@ -477,11 +472,11 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Cell Voltage Diff L1 | `((D[0] << 8) + D[1]) / 1000` | V |
-| D[2] & D[3] | Cell Voltage Diff L2 | `((D[2] << 8) + D[3]) / 1000` | V |
+| D[0..1] | Cell Voltage Diff L1 | `((D[0] << 8) + D[1]) / 1000` | V |
+| D[2..3] | Cell Voltage Diff L2 | `((D[2] << 8) + D[3]) / 1000` | V |
 | D[4] | Temperature Diff L1  | `D[4]` | °C |
 | D[5] | Temperature Diff L2  | `D[5]`            | °C |
-| D[6] to D[7] | UNUSED | - | - |
+| D[6..7] | UNUSED | - | - |
 
 ---
 
@@ -494,9 +489,9 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Balance Start Voltage     | `((D[0] << 8) + D[1]) / 1000` | V |
-| D[2] & D[3] | Balance Open Diff Voltage | `((D[2] << 8) + D[3]) / 1000` | V |
-| D[4] to D[7] | UNUSED | - | - |
+| D[0..1] | Balance Start Voltage     | `((D[0] << 8) + D[1]) / 1000` | V |
+| D[2..3] | Balance Open Diff Voltage | `((D[2] << 8) + D[3]) / 1000` | V |
+| D[4..7] | UNUSED | - | - |
 
 ---
 
@@ -509,9 +504,9 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Short-Circuit Protection Current | `(D[0] << 8) + D[1]` | A |
-| D[2] & D[3] | Sampling Resistor | `((D[2] << 8) + D[3]) / 1000` | mΩ |
-| D[4] to D[7] | UNUSED | - | - |
+| D[0..1] | Short-Circuit Protection Current | `(D[0] << 8) + D[1]` | A |
+| D[2..3] | Sampling Resistor | `((D[2] << 8) + D[3]) / 1000` | mΩ |
+| D[4..7] | UNUSED | - | - |
 
 ---
 
@@ -530,7 +525,7 @@ Response
 | D[3] | Hour | `D[3]` | Hour |
 | D[4] | Minute | `D[4]` | Min |
 | D[5] | Second | `D[5]` | Sec |
-| D[6] to D[7] | UNUSED | - | - |
+| D[6..7] | UNUSED | - | - |
 
 ---
 
@@ -544,7 +539,7 @@ Response (4 Frames)
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number | `1` to `4` | - |
-| D[1] to D[7] | BMS Software Version<br />WNT Software Version | Frames `1, 2`: 14 ASCII characters<br />Frames `3, 4`: 14 ASCII characters | ASCII |
+| D[1..7] | BMS Software Version<br />WNT Software Version | Frames `1, 2`: 14 ASCII characters<br />Frames `3, 4`: 14 ASCII characters | ASCII |
 
 ---
 
@@ -558,7 +553,7 @@ Response (4 Frames)
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number | `1` to `5` | - |
-| D[1] to D[7] | BMS Hardware Version<br />WNT Hardware Version | Frames `1, 2`: 14 ASCII characters<br />Frames `3, 4`: 14 ASCII characters | ASCII |
+| D[1..7] | BMS Hardware Version<br />WNT Hardware Version | Frames `1, 2`: 14 ASCII characters<br />Frames `3, 4`: 14 ASCII characters | ASCII |
 
 ---
 
@@ -572,7 +567,7 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Sub-Command Action | `0x01` = Request next history record <br/>`0x00` = Stop history transfer<br/>`0x02` = Erase history logs | - |
-| D[1] to D[7] | Fixed Zero Padding | `00 00 00 00 00 00 00` | - |
+| D[1..7] | Fixed Zero Padding | `00 00 00 00 00 00 00` | - |
 
 Response
 
@@ -588,14 +583,14 @@ Response
 | D[7]        | Error ID (???)                                            | `D[7]`                                | -    |
 | **D[0]**    | **Frame 1**                                               | **0x01**                              |      |
 | D[1]        | Error State (???)                                         | `1`: Occur<br />`else`: Cancel        |      |
-| D[2] & D[3] | SumV                                                      | `((D[2] << 8) + D[3]) / 10`           | V    |
-| D[4] & D[5] | Current                                                   | `(((D[4] << 8) + D[5]) - 30000) / 10` | A    |
-| D[6] & D[7] | SOC                                                       | `((D[6] << 8) + D[7]) / 10`           | %    |
+| D[2..3] | SumV                                                      | `((D[2] << 8) + D[3]) / 10`           | V    |
+| D[4..5] | Current                                                   | `(((D[4] << 8) + D[5]) - 30000) / 10` | A    |
+| D[6..7] | SOC                                                       | `((D[6] << 8) + D[7]) / 10`           | %    |
 | **D[0]**    | **Frame 2**                                               | **0x02**                              |      |
 | D[1]        | b0: Charge MOSFET state, <br />b1: Discharge MOSFET state | `0`: `ON`, <br />`1`: `OFF`           |      |
-| D[2] & D[3] | max_cell_v (???)                                          | `((D[2] << 8) + D[3]) / 1000`         | V    |
+| D[2..3] | max_cell_v (???)                                          | `((D[2] << 8) + D[3]) / 1000`         | V    |
 | D[4]        | max_v_no                                                  |                                       |      |
-| D[5] & D[6] | min_cell_v                                                | `((D[5] << 8) + D[6]) / 1000`         | V    |
+| D[5..6] | min_cell_v                                                | `((D[5] << 8) + D[6]) / 1000`         | V    |
 | D[7]        | min_v_no (???)                                            |                                       |      |
 | **D[0]**    | **Frame 3**                                               | **0x03**                              |      |
 | D[1]        | Maximum Temperature                                       | `D[1] - 40`                           | °C   |
@@ -603,11 +598,11 @@ Response
 | D[3]        | Minimum Temperature                                       | `D[3] - 40`                           | °C   |
 | D[4]        | Cell Number (???)                                         | `D[4]`                                |      |
 | D[5]        | Error Code (???)                                          |                                       |      |
-| D[6] & D[7] | UNUSED                                                    |                                       |      |
+| D[6..7] | UNUSED                                                    |                                       |      |
 | **D[0]**    | **Frame 4** End-of-Record Commit                          | **0x04**                              |      |
-| D[1] & D[7] | UNUSED                                                    | -                                     |      |
+| D[1..7] | UNUSED                                                    | -                                     |      |
 | **D[0]**    | End-of-History Sentinel                                   | **0xFF**                              |      |
-| D[1] & D[7] | UNUSED                                                    | -                                     |      |
+| D[1..7] | UNUSED                                                    | -                                     |      |
 
 ---
 
@@ -622,7 +617,7 @@ Response
 | --- | --- | --- | --- |
 | D[0] | Board Number | `D[0]` | - |
 | D[1] | Slave Count | `D[1]` | - |
-| D[2] to D[7] | UNUSED | - | - |
+| D[2..7] | UNUSED | - | - |
 
 ---
 
@@ -641,7 +636,7 @@ Response
 | D[3] | Fan Off Temperature | `D[3] - 40` | °C |
 | D[4] | Key Switch Logic | `0x5A`: index `2`<br />`0xA5`: index `1`<br />`else`: index `0` | - |
 | D[5] | TC Protocol | `0xA5`: index `1`<br />`else`: index `0` | - |
-| D[6] & D[7] | Self-Consumption | `(D[6] << 8) + D[7]` | Raw / uint16 |
+| D[6..7] | Self-Consumption | `(D[6] << 8) + D[7]` | Raw / uint16 |
 
 ---
 
@@ -655,7 +650,7 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Active Balance State | `0`: OFF<br />`1`: ON | - |
-| D[1] to D[7] | UNUSED |  | - |
+| D[1..7] | UNUSED |  | - |
 
 ---
 
@@ -669,8 +664,8 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | No. of cells in series | `D[0]` | - |
-| D[1] & D[2] | Active Balancing Current | `(D[1] * 256 + D[2]) / 10` | A |
-| D[3] to D[7] | UNUSED | - | - |
+| D[1..2] | Active Balancing Current | `(D[1] * 256 + D[2]) / 10` | A |
+| D[3..7] | UNUSED | - | - |
 
 ---
 
@@ -685,7 +680,7 @@ Response
 | --- | --- | --- | --- |
 | D[0] | Inverter Protocol Index | `00`: `NONE`<br/>`01`: `PYLON`<br/>`02`: `GROWATT`<br/>`03`: `SOFAR`<br/>`04`: `VOLTRONICPOWER`<br/>`05`: `GOODWE`<br/>`06`: `SRNE`<br/>`07`: `MUST`<br/>`08`: `VICTRONENERGY`<br/>`09`: `SMA`<br/>`10`: `DEYE`<br/>`11`: `AISWEI`<br/>`12`: `SACOLAR`<br/>`13`: `SOLARK`<br/>`14`: `XMT`<br/>`15`: `Solis`<br/>`16`: `Luxpowertek`<br/>`17`: `Studer`<br/>`18`: `Sorotec`<br/>`19`: `R2`<br/>`20`: `R3` | - |
 | D[1] | Inverter Communication | `00`: `485`<br/>`01`: `CAN` | - |
-| D[2] to D[7] | UNUSED | - | - |
+| D[2..7] | UNUSED | - | - |
 
 ---
 
@@ -699,10 +694,10 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number | `1` to `5` | - |
-| D[1] to D[7] | Serial Number | Frames `1..4`: 28 ASCII characters | ASCII |
-| D[1] to D[2] | SN ASCII Chars | Frame `5`: 2 ASCII characters | ASCII |
-| D[3] & D[4] | Modbus CRC-16 | Modbus CRC-16 (`30` ASCII characters) | - |
-| D[5] to D[7] | UNUSED in Frame 5 |  | - |
+| D[1..7] | Serial Number | Frames `1..4`: 28 ASCII characters | ASCII |
+| D[1..2] | SN ASCII Chars | Frame `5`: 2 ASCII characters | ASCII |
+| D[3..4] | Modbus CRC-16 | Modbus CRC-16 (`30` ASCII characters) | - |
+| D[5..7] | UNUSED in Frame 5 |  | - |
 
 ---
 
@@ -715,12 +710,10 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Cumulative Pack Voltage | `((D[0] << 8) + D[1]) / 10` | V |
-| D[2] & D[3] | Acquisition / Sampled Voltage | `((D[2] << 8) + D[3]) / 10` | V |
-| D[4] & D[5] | Pack Current | `(((D[4] << 8) + D[5]) - 30000) / 10` | A |
-| D[6] & D[7] | State of Charge | `((D[6] << 8) + D[7]) / 10` | % |
-
-(UI bug: displays with `'A'` unit in `lb_afeCurr`) (???)
+| D[0..1] | Cumulative Pack Voltage | `((D[0] << 8) + D[1]) / 10` | V |
+| D[2..3] | Acquisition / Sampled Voltage | `((D[2] << 8) + D[3]) / 10` | V |
+| D[4..5] | Pack Current | `(((D[4] << 8) + D[5]) - 30000) / 10` | A |
+| D[6..7] | State of Charge | `((D[6] << 8) + D[7]) / 10` | % |
 
 ---
 
@@ -733,11 +726,11 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Maximum Cell Voltage | `((D[0] << 8) + D[1]) / 1000` | V |
+| D[0..1] | Maximum Cell Voltage | `((D[0] << 8) + D[1]) / 1000` | V |
 | D[2] | Max Cell Voltage Number | `D[2]` | - |
-| D[3] & D[4] | Minimum Cell Voltage | `((D[3] << 8) + D[4]) / 1000` | V |
+| D[3..4] | Minimum Cell Voltage | `((D[3] << 8) + D[4]) / 1000` | V |
 | D[5] | Min Cell Voltage Number | `D[5]` | - |
-| D[6] to D[7] | UNUSED |  | - |
+| D[6..7] | UNUSED |  | - |
 
 ---
 
@@ -754,7 +747,7 @@ Response
 | D[1] | Max Temperature Sensor Number | `D[1]` | - |
 | D[2] | Minimum Temperature | `D[2] - 40` | °C |
 | D[3] | Min Temperature Sensor Number | `D[3]` | - |
-| D[4] to D[7] | UNUSED |  | - |
+| D[4..7] | UNUSED |  | - |
 
 ---
 
@@ -771,7 +764,7 @@ Response
 | D[1] | Charge MOSFET Status | `0`: OFF<br />`1`: ON | - |
 | D[2] | Discharge MOSFET Status | `0`: OFF<br />`1`: ON | - |
 | D[3] | BMS Life Counter | `D[3]` (0–255 cyclic heartbeat) | - |
-| D[4] to D[7] | Remaining Capacity | `((D[4]<<24) + (D[5]<<16) + (D[6]<<8) + D[7]) / 1000` | Ah |
+| D[4..7] | Remaining Capacity | `((D[4]<<24) + (D[5]<<16) + (D[6]<<8) + D[7]) / 1000` | Ah |
 
 ---
 
@@ -789,7 +782,7 @@ Response
 | D[2] | Charger Status | Stored in `m_s94Data.chgrger_status` — **unused in UI** (`Show0x94Data` never reads it) | - |
 | D[3] | Load Status | Stored in `m_s94Data.load_status` — **unused in UI** (`Show0x94Data` never reads it) | - |
 | D[4] | DI1–DI4 & DO1–DO4 Bitmask | Bit 0: `di1`<br />Bit 1: `di2`<br />Bit 2: `di3`<br />Bit 3: `di4`<br/>Bit 4: `do1`<br />Bit 5: `do2`<br />Bit 6: `do3`<br />Bit 7: `do4` (`1` = ON, `0` = OFF) | - |
-| D[5] & D[6] | Charge/Discharge Cycle Count | `(D[5] << 8) + D[6]` | cycles |
+| D[5..6] | Charge/Discharge Cycle Count | `(D[5] << 8) + D[6]` | cycles |
 | D[7] | Fan / MOS Temperature | `D[7] - 40` (if `D[7] == 0xFF` -> `215`, UI displays `'--'`) | °C |
 
 ---
@@ -804,9 +797,9 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number (`f`) | `1` to `16` (or `0xFF` sentinel); cell index base `idx = (D[0] - 1) * 3` | - |
-| D[1] & D[2] | Cell Voltage `idx + 1` | `((D[1] << 8) + D[2]) / 1000` | V |
-| D[3] & D[4] | Cell Voltage `idx + 2` | `((D[3] << 8) + D[4]) / 1000` | V |
-| D[5] & D[6] | Cell Voltage `idx + 3` | `((D[5] << 8) + D[6]) / 1000` | V |
+| D[1..2] | Cell Voltage `idx + 1` | `((D[1] << 8) + D[2]) / 1000` | V |
+| D[3..4] | Cell Voltage `idx + 2` | `((D[3] << 8) + D[4]) / 1000` | V |
+| D[5..6] | Cell Voltage `idx + 3` | `((D[5] << 8) + D[6]) / 1000` | V |
 | D[7] | UNUSED | - | - |
 
 > **Note:** Frames repeat until `D[0] == cellVoltFrmNum`. Trailing slots beyond `bat_serial_num` are ignored in `Show0x95Data`.
@@ -850,7 +843,7 @@ Response
 | D[3] | Cells 25–32 Balance Bits | Bit `k` (`0..7`): Cell `k + 25` balancing | - |
 | D[4] | Cells 33–40 Balance Bits | Bit `k` (`0..7`): Cell `k + 33` balancing | - |
 | D[5] | Cells 41–48 Balance Bits | Bit `k` (`0..7`): Cell `k + 41` balancing | - |
-| D[6] to D[7] | UNUSED | Not copied into `m_0x97_balanceArr` (`0..47`) | - |
+| D[6..7] | UNUSED | Not copied into `m_0x97_balanceArr` (`0..47`) | - |
 
 ---
 
@@ -884,10 +877,10 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Active Balance Status (`bal_status`) | `D[0]` (displayed via `lb_ActiveBalStatusSwitch`) | - |
-| D[1] & D[2] | Active Balance Current (`bal_current_value`) | `((D[1] * 256 + D[2]) - 30000) / 10` | A |
+| D[1..2] | Active Balance Current (`bal_current_value`) | `((D[1] * 256 + D[2]) - 30000) / 10` | A |
 | D[3] | Balance Cell Location (`bal_location_value`) | `D[3]` | - |
-| D[4] to D[5] | UNUSED | - | - |
-| D[6] & D[7] | Equalizer Sub-version (`sub_version`) | `(D[6] << 8) + D[7]` | - |
+| D[4..5] | UNUSED | - | - |
+| D[6..7] | Equalizer Sub-version (`sub_version`) | `(D[6] << 8) + D[7]` | - |
 
 ---
 
@@ -905,7 +898,7 @@ Response
 | D[2] | RS485 Wakeup (`rs485_wakeup`) | `D[2]` (0/1) | - |
 | D[3] | CAN Wakeup (`can_wakeup`) | `D[3]` (0/1) | - |
 | D[4] | Current Wakeup (`current_wakeup`) | `D[4]` (0/1) | - |
-| D[5] to D[6] | UNUSED | - | - |
+| D[5..6] | UNUSED | - | - |
 | D[7] | Relay Switch Status (`relay_switch_status`) | `D[7]` | - |
 
 > **Note:** `0xD8` also has a fire-and-forget WRITE form (`SendSet0xD8Cmd`) listed under WRITE Commands.
@@ -924,7 +917,7 @@ Response
 | D[0] | Mode Echo (`0xA5`) | Checked for `0xA5` (Read Echo) | - |
 | D[1] | Magic Echo (`0x5A`) | Checked for `0x5A` | - |
 | D[2] | CADC Status (`m_strCadcIndex`) | `00` = Disabled (`cb_CADC = 0`)<br/>`01` = Enabled (`cb_CADC = 1`) | - |
-| D[3] to D[7] | UNUSED | - | - |
+| D[3..7] | UNUSED | - | - |
 
 ---
 
@@ -940,7 +933,7 @@ Response
 | D[0] | Mode Echo (`0xA5`) | - | - |
 | D[1] | Magic Echo (`0x5A`) | - | - |
 | D[2] | Current Limit Status | `00` = Disabled<br/>`01` = Enabled | - |
-| D[3] to D[7] | UNUSED |  | - |
+| D[3..7] | UNUSED |  | - |
 
 ---
 
@@ -956,7 +949,7 @@ Response
 | D[0] | Mode Echo (`0xA5`) | - | - |
 | D[1] | Magic Echo (`0x5A`) | - | - |
 | D[2] | Short-Circuit Function | `00` = Disabled<br/>`01` = Enabled | - |
-| D[3] to D[7] | UNUSED | - | - |
+| D[3..7] | UNUSED | - | - |
 
 ---
 
@@ -969,7 +962,7 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | UNUSED | `CheckRead0xE3Ack` verifies header, cmd `0xE3`, and checksum | - |
+| D[0..7] | UNUSED | `CheckRead0xE3Ack` verifies header, cmd `0xE3`, and checksum | - |
 
 ---
 
@@ -983,7 +976,7 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Mode Echo (`0xA5`) |  | - |
-| D[1] to D[7] | Hardware Version | 7 ASCII characters | ASCII |
+| D[1..7] | Hardware Version | 7 ASCII characters | ASCII |
 
 ---
 
@@ -998,7 +991,7 @@ Response
 | --- | --- | --- | --- |
 | D[0] | Mode Echo (`0xA5`) |  | - |
 | D[1] | Heater Control | `00` = OFF<br />`01` = ON | - |
-| D[2] to D[7] | UNUSED | - | - |
+| D[2..7] | UNUSED | - | - |
 
 
 ---
@@ -1014,7 +1007,7 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | UNUSED |  | - |
+| D[0..7] | UNUSED |  | - |
 
 Response: None
 
@@ -1029,15 +1022,15 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | Fixed Padding (`ReqUpgradeAry`) | `00 00 00 00 00 00 00 00` (with checksum recalculated over `[0..11]`) | - |
+| D[0..7] | Fixed Padding (`ReqUpgradeAry`) | `00 00 00 00 00 00 00 00` (with checksum recalculated over `[0..11]`) | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | Header | Bootloader Prefix | `A5 FF 01 08` | - |
-| D[0] to D[5] | BMS Boot Version Match | Selected firmware header | ASCII |
-| D[0] to D[7] | Full Bootloader Version |  | ASCII |
+| D[0..5] | BMS Boot Version Match | Selected firmware header | ASCII |
+| D[0..7] | Full Bootloader Version |  | ASCII |
 | D[6] (if 115200) | Baud Rate Indicator | If `D[6] == 'Z'` (`0x5A`) and baud=115200, stored as `0x5A`, else `'1'` (`0x31`); `PostMessage(1027, 0/1)` | - |
 
 ---
@@ -1051,7 +1044,7 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | Fixed Fill (`BootReadySearchAry`) | `FF FF FF FF FF FF FF FF` | - |
+| D[0..7] | Fixed Fill (`BootReadySearchAry`) | `FF FF FF FF FF FF FF FF` | - |
 
 Response
 
@@ -1060,7 +1053,7 @@ Response
 | Header | Bootloader Prefix (`BootReadySearchAckAry`) | `A5 FF 02 08` | - |
 | D[0] | Ready Flag | `01` = Bootloader ready (proceeds to Erase `0x03`), else fail (`PostMessage(1029, D[0], D[1])`) | - |
 | D[1] | Status Sub-code | Forwarded as `lParam` to `PostMessage(1029, D[0], D[1])` | - |
-| D[2] to D[7] | UNUSED | - | - |
+| D[2..7] | UNUSED | - | - |
 
 ---
 
@@ -1073,7 +1066,7 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | Fixed Fill (`EraseFlashAry`) | `FF FF FF FF FF FF FF FF` | - |
+| D[0..7] | Fixed Fill (`EraseFlashAry`) | `FF FF FF FF FF FF FF FF` | - |
 
 Response
 
@@ -1082,7 +1075,7 @@ Response
 | Header | Bootloader Prefix (`EraseFlashAckAry`) | `A5 FF 03 08` | - |
 | D[0] | Erase Result | `01` = Flash erased (proceeds to `0x04`), else fail (`PostMessage(1031, D[0], D[1])`) | - |
 | D[1] | Status Sub-code | Forwarded as `lParam` to `PostMessage(1031, D[0], D[1])` | - |
-| D[2] to D[7] | UNUSED | - | - |
+| D[2..7] | UNUSED | - | - |
 
 ---
 
@@ -1105,7 +1098,7 @@ Response
 | --- | --- | --- | --- |
 | Header | Bootloader Prefix (`SendOneFileLineAckAry`) | `A5 FF 04 08` | - |
 | D[0] | Line Write Status | `01` = Line accepted (advances `CurrentLineNo`, or transitions to `0x05` after last line); else retries up to `3` times | - |
-| D[1] to D[7] | UNUSED | Not checked beyond `CheckFileDataCmdAck` | - |
+| D[1..7] | UNUSED | Not checked beyond `CheckFileDataCmdAck` | - |
 
 ---
 
@@ -1118,7 +1111,7 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | Fixed Fill (`UpgradeFinishedAry`) | `FF FF FF FF FF FF FF FF` | - |
+| D[0..7] | Fixed Fill (`UpgradeFinishedAry`) | `FF FF FF FF FF FF FF FF` | - |
 
 Response
 
@@ -1126,7 +1119,7 @@ Response
 | --- | --- | --- | --- |
 | Header | Bootloader Prefix (`UpgradeFinishedAckAry`) | `A5 FF 05 08` | - |
 | D[0] | Finish Status | `01` = Success (`PostMessage(1035)`), resets `m_UpgradeStep = 0` | - |
-| D[1] to D[7] | UNUSED | Not checked | - |
+| D[1..7] | UNUSED | Not checked | - |
 
 ---
 
@@ -1139,7 +1132,7 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | UNUSED | - | - |
+| D[0..7] | UNUSED | - | - |
 
 ---
 
@@ -1152,15 +1145,15 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[3] | Rated Pack Capacity | `uint32(Rated_Ah * 1000)` | mAh |
-| D[4] to D[7] | Rated Pack Voltage | `uint32(Rated_SumV * 1000)` | mV |
+| D[0..3] | Rated Pack Capacity | `uint32(Rated_Ah * 1000)` | mAh |
+| D[4..7] | Rated Pack Voltage | `uint32(Rated_SumV * 1000)` | mV |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` : Success<br />`00`/else: Fail | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1183,7 +1176,7 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1196,15 +1189,15 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[3] | Total Charge Ah | `uint32(ChgTotalAh)` | Ah |
-| D[4] to D[7] | Total Discharge Ah | `uint32(DischgTotalAh)` | Ah |
+| D[0..3] | Total Charge Ah | `uint32(ChgTotalAh)` | Ah |
+| D[4..7] | Total Discharge Ah | `uint32(DischgTotalAh)` | Ah |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1222,7 +1215,7 @@ Request Payload (`D[0]`–`D[7]`)
 | D[2] | Production Year | `Year - 2000` | - |
 | D[3] | Production Month | `1..12` | Month |
 | D[4] | Production Day | `1..31` | Day |
-| D[5] & D[6] | Sleep Time | `uint16(SleepTime)`                                          | s |
+| D[5..6] | Sleep Time | `uint16(SleepTime)`                                          | s |
 | D[7] | Current Wave | `uint8(CurrentWave * 10)` | A |
 
 Response
@@ -1230,7 +1223,7 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1243,14 +1236,14 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | Hardware String | Up to 8 ASCII bytes, `0x00`-padded | ASCII |
+| D[0..7] | Hardware String | Up to 8 ASCII bytes, `0x00`-padded | ASCII |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1264,15 +1257,15 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number (`1..7`) | Sent sequentially in 7 frames (`01`..`07`, 50 ms delay between frames) | - |
-| D[1] to D[7] | ASCII Chars (Frames 1–6) | 7 ASCII chars per frame, `0x00`-padded beyond string length | ASCII |
-| D[1] to D[6] | ASCII Chars (Frame 7) | 6 ASCII chars (`42..47`), `0x00`-padded; Frame 7 `D[7]` is explicitly `0x00` | ASCII |
+| D[1..7] | ASCII Chars (Frames 1–6) | 7 ASCII chars per frame, `0x00`-padded beyond string length | ASCII |
+| D[1..6] | ASCII Chars (Frame 7) | 6 ASCII chars (`42..47`), `0x00`-padded; Frame 7 `D[7]` is explicitly `0x00` | ASCII |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1286,15 +1279,15 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number (`1..5`) | Sent sequentially in 5 frames (`01`..`05`) | - |
-| D[1] to D[7] | ASCII Chars (Frames 1–4) | 7 ASCII chars per frame, `0x00`-padded | ASCII |
-| D[1] to D[4] | ASCII Chars (Frame 5) | Up to 4 remaining ASCII chars, `D[5]..D[7]` padded `0x00` | ASCII |
+| D[1..7] | ASCII Chars (Frames 1–4) | 7 ASCII chars per frame, `0x00`-padded | ASCII |
+| D[1..4] | ASCII Chars (Frame 5) | Up to 4 remaining ASCII chars, `D[5]..D[7]` padded `0x00` | ASCII |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success (`PostMessage(1079, D[0])`) | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1307,17 +1300,17 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Cell High Voltage L1 | `uint16(Val_V * 1000)` | mV |
-| D[2] & D[3] | Cell High Voltage L2 | `uint16(Val_V * 1000)` | mV |
-| D[4] & D[5] | Cell Low Voltage L1 | `uint16(Val_V * 1000)` | mV |
-| D[6] & D[7] | Cell Low Voltage L2 | `uint16(Val_V * 1000)` | mV |
+| D[0..1] | Cell High Voltage L1 | `uint16(Val_V * 1000)` | mV |
+| D[2..3] | Cell High Voltage L2 | `uint16(Val_V * 1000)` | mV |
+| D[4..5] | Cell Low Voltage L1 | `uint16(Val_V * 1000)` | mV |
+| D[6..7] | Cell Low Voltage L2 | `uint16(Val_V * 1000)` | mV |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1330,17 +1323,17 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Sum Voltage High L1 | `uint16(Val_V * 10)` | 0.1 V |
-| D[2] & D[3] | Sum Voltage High L2 | `uint16(Val_V * 10)` | 0.1 V |
-| D[4] & D[5] | Sum Voltage Low L1 | `uint16(Val_V * 10)` | 0.1 V |
-| D[6] & D[7] | Sum Voltage Low L2 | `uint16(Val_V * 10)` | 0.1 V |
+| D[0..1] | Sum Voltage High L1 | `uint16(Val_V * 10)` | 0.1 V |
+| D[2..3] | Sum Voltage High L2 | `uint16(Val_V * 10)` | 0.1 V |
+| D[4..5] | Sum Voltage Low L1 | `uint16(Val_V * 10)` | 0.1 V |
+| D[6..7] | Sum Voltage Low L2 | `uint16(Val_V * 10)` | 0.1 V |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1353,17 +1346,17 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Charge Current L1 | `uint16(30000 - ChgCur1_A * 10)` | 0.1 A (offset 30000) |
-| D[2] & D[3] | Charge Current L2 | `uint16(30000 - ChgCur2_A * 10)` | 0.1 A (offset 30000) |
-| D[4] & D[5] | Discharge Current L1 | `uint16(30000 + DisCur1_A * 10)` | 0.1 A (offset 30000) |
-| D[6] & D[7] | Discharge Current L2 | `uint16(30000 + DisCur2_A * 10)` | 0.1 A (offset 30000) |
+| D[0..1] | Charge Current L1 | `uint16(30000 - ChgCur1_A * 10)` | 0.1 A (offset 30000) |
+| D[2..3] | Charge Current L2 | `uint16(30000 - ChgCur2_A * 10)` | 0.1 A (offset 30000) |
+| D[4..5] | Discharge Current L1 | `uint16(30000 + DisCur1_A * 10)` | 0.1 A (offset 30000) |
+| D[6..7] | Discharge Current L2 | `uint16(30000 + DisCur2_A * 10)` | 0.1 A (offset 30000) |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1384,7 +1377,7 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1397,17 +1390,17 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | SOC High L1 | `uint16(SOC_pct * 10)` *(example: `95.0 %` -> `03 B6`)* | 0.1 % |
-| D[2] & D[3] | SOC High L2 | `uint16(SOC_pct * 10)` *(example: `100.0 %` -> `03 E8`)* | 0.1 % |
-| D[4] & D[5] | SOC Low L1 | `uint16(SOC_pct * 10)` *(example: `10.0 %` -> `00 64`)* | 0.1 % |
-| D[6] & D[7] | SOC Low L2 | `uint16(SOC_pct * 10)` *(example: `5.0 %` -> `00 32`)* | 0.1 % |
+| D[0..1] | SOC High L1 | `uint16(SOC_pct * 10)` *(example: `95.0 %` -> `03 B6`)* | 0.1 % |
+| D[2..3] | SOC High L2 | `uint16(SOC_pct * 10)` *(example: `100.0 %` -> `03 E8`)* | 0.1 % |
+| D[4..5] | SOC Low L1 | `uint16(SOC_pct * 10)` *(example: `10.0 %` -> `00 64`)* | 0.1 % |
+| D[6..7] | SOC Low L2 | `uint16(SOC_pct * 10)` *(example: `5.0 %` -> `00 32`)* | 0.1 % |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success (`PostMessage(1085, D[0])`) | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1420,18 +1413,18 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Cell Voltage Diff L1 | `uint16(DiffV1_V * 1000)` | mV |
-| D[2] & D[3] | Cell Voltage Diff L2 | `uint16(DiffV2_V * 1000)` | mV |
+| D[0..1] | Cell Voltage Diff L1 | `uint16(DiffV1_V * 1000)` | mV |
+| D[2..3] | Cell Voltage Diff L2 | `uint16(DiffV2_V * 1000)` | mV |
 | D[4] | Temperature Diff L1 | `uint8(DiffT1)` | °C |
 | D[5] | Temperature Diff L2 | `uint8(DiffT2)` | °C |
-| D[6] to D[7] | UNUSED | - | - |
+| D[6..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1444,16 +1437,16 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Balance Start Voltage | `uint16(Val_V * 1000)` | mV |
-| D[2] & D[3] | Balance Diff Voltage | `uint16(Val_V * 1000)` | mV |
-| D[4] to D[7] | UNUSED | - | - |
+| D[0..1] | Balance Start Voltage | `uint16(Val_V * 1000)` | mV |
+| D[2..3] | Balance Diff Voltage | `uint16(Val_V * 1000)` | mV |
+| D[4..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1466,16 +1459,16 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Short-Circuit Current | `uint16(ShortCirCurr)` | A |
-| D[2] & D[3] | Sampling Resistor | `uint16(SampRes_mOhm * 1000)` | µΩ |
-| D[4] to D[7] | UNUSED | - | - |
+| D[0..1] | Short-Circuit Current | `uint16(ShortCirCurr)` | A |
+| D[2..3] | Sampling Resistor | `uint16(SampRes_mOhm * 1000)` | µΩ |
+| D[4..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1494,14 +1487,14 @@ Request Payload (`D[0]`–`D[7]`)
 | D[3] | Hour | `DateTime.Now.Hour` | Hour |
 | D[4] | Minute | `DateTime.Now.Minute` | Min |
 | D[5] | Second | `DateTime.Now.Second` | Sec |
-| D[6] & D[7] | Target SOC | `uint16(SOC_pct * 10)` | 0.1 % |
+| D[6..7] | Target SOC | `uint16(SOC_pct * 10)` | 0.1 % |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1516,14 +1509,14 @@ Request Payload (`D[0]`–`D[7]`)
 | --- | --- | --- | --- |
 | D[0] | Board Number | `uint8(BoardNo)` | - |
 | D[1] | Slave Count | `uint8(SlaveNum)` | - |
-| D[2] to D[7] | UNUSED | - | - |
+| D[2..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1542,14 +1535,14 @@ Request Payload (`D[0]`–`D[7]`)
 | D[3] | Fan Off Temp | `uint8(SerialUpgrade.fanOff + 40)` *(uses cached value from `0x66` read, NOT a UI textbox!)* | °C (+40) |
 | D[4] | Key Logic Mode | `index == 2 ? 0x5A : (index == 1 ? 0xA5 : 0x55)` | - |
 | D[5] | TC Protocol | `index == 1 ? 0xA5 : 0x00` | - |
-| D[6] & D[7] | Self-Consumption | `uint16(tbSelfConsumption)` | Raw / uint16 |
+| D[6..7] | Self-Consumption | `uint16(tbSelfConsumption)` | Raw / uint16 |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 > **Note:** Read `0x66` before writing `0x23`, otherwise `heatoff` and `fanOff` send stale/default `0 + 40 = 40` (`0x28`).
 
@@ -1565,14 +1558,14 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Active Balance Enable | `0x01`: ON<br />`0x00`: OFF | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1586,15 +1579,15 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Active Balance Cell Count | `uint8(SerialNum)` | - |
-| D[1] & D[2] | Target Balance Current | `uint16(Current_A * 10)` (`v / 256`, `v % 256`) *(example: `2.0 A` -> `00 14`)* | 0.1 A |
-| D[3] to D[7] | UNUSED | - | - |
+| D[1..2] | Target Balance Current | `uint16(Current_A * 10)` (`v / 256`, `v % 256`) *(example: `2.0 A` -> `00 14`)* | 0.1 A |
+| D[3..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1609,14 +1602,14 @@ Request Payload (`D[0]`–`D[7]`)
 | --- | --- | --- | --- |
 | D[0] | Inverter Protocol Index | `00`: `NONE`<br/>`01`: `PYLON`<br/>`02`: `GROWATT`<br/>`03`: `SOFAR`<br/>`04`: `VOLTRONICPOWER`<br/>`05`: `GOODWE`<br/>`06`: `SRNE`<br/>`07`: `MUST`<br/>`08`: `VICTRONENERGY`<br/>`09`: `SMA`<br/>`10`: `DEYE`<br/>`11`: `AISWEI`<br/>`12`: `SACOLAR`<br/>`13`: `SOLARK`<br/>`14`: `XMT`<br/>`15`: `Solis`<br/>`16`: `Luxpowertek`<br/>`17`: `Studer`<br/>`18`: `Sorotec`<br/>`19`: `R2`<br/>`20`: `R3` | - |
 | D[1] | Inverter Comm Type | `00`: `485`<br/>`01`: `CAN` | - |
-| D[2] to D[7] | UNUSED | - | - |
+| D[2..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1632,9 +1625,9 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Frame Number (`1..5`) | Sent sequentially across 5 frames (`01`..`05`, 50 ms delay) | - |
-| D[1] to D[7] | ASCII Chars (Frames 1–4) | 28 chars (`buf30[0..27]`), **space-padded (`0x20`)** instead of `0x00` | ASCII |
+| D[1..7] | ASCII Chars (Frames 1–4) | 28 chars (`buf30[0..27]`), **space-padded (`0x20`)** instead of `0x00` | ASCII |
 | D[1]..D[2] (Frm 5) | Last 2 ASCII Chars | `buf30[28..29]` (spaces `0x20` if string < 29 chars) | ASCII |
-| D[3] & D[4] (Frm 5) | Modbus CRC-16 (`FileDialog.ToModbus(buf30, 30)`) | `D[3] = crc[1]`, `D[4] = crc[0]` (CRC over all 30 space-padded bytes) | CRC-16 |
+| D[3..4] (Frm 5) | Modbus CRC-16 (`FileDialog.ToModbus(buf30, 30)`) | `D[3] = crc[1]`, `D[4] = crc[0]` (CRC over all 30 space-padded bytes) | CRC-16 |
 | D[5]..D[7] (Frm 5) | Space Padding | `0x20 0x20 0x20` | ASCII |
 
 Response
@@ -1642,7 +1635,7 @@ Response
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Write Result | `01` = Success (`PostMessage(1095, D[0])`) | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 > **Note:** Unlike `0x16` and `0x17`, `SendSet0x27Cmd` pads unused characters with ASCII space (`0x20`), appends Modbus CRC-16 over the 30-byte block, and `btn_SetBatSNcode` requires Admin mode unlock (`"20211115"` via `AdminForm`).
 
@@ -1657,16 +1650,16 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Known Reference Current | `0x01` : 30000<br />`0x02` = `int16(30000 - (int)(I_A * 10))` | A |
+| D[0..1] | Known Reference Current | `0x01` : 30000<br />`0x02` = `int16(30000 - (int)(I_A * 10))` | A |
 | D[2] | Calibration Sub-command | `0x01` = Zero Current Calibration<br />`0x02` = Load Current Calibration | - |
-| D[3] to D[7] | UNUSED | Left untouched in `RealSearchBaseAry[7..11]` | - |
+| D[3..7] | UNUSED | Left untouched in `RealSearchBaseAry[7..11]` | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Calibration Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1679,15 +1672,15 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Test Current | `int16((int)(I_A * 10) + 30000)` | 0.1 A (offset 30000) |
-| D[2] to D[7] | UNUSED | - | - |
+| D[0..1] | Test Current | `int16((int)(I_A * 10) + 30000)` | 0.1 A (offset 30000) |
+| D[2..7] | UNUSED | - | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Test Result | `01` = Success | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 > **Note:** `0xD5` adds `+I*10` to `30000`, opposite in sign to `0xD4` (`30000 - I*10`).
 
@@ -1703,14 +1696,14 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | DO1 Target State | `01`: ON<br />`00`: OFF | - |
-| D[1] to D[7] | Fixed Zero Padding | `00` | - |
+| D[1..7] | Fixed Zero Padding | `00` | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | DO1 Echo (`ControlDO1St`) | `01`: ON<br />`00`: OFF | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 > **Note:** `SerialUpgrade` also contains a parameterless `SendSet0xD6Cmd()` overload that leaves `RealSearchBaseAry[4]` untouched (legacy/unused).
 
@@ -1725,7 +1718,7 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | UNUSED | - | - |
+| D[0..7] | UNUSED | - | - |
 
 Response: None (`m_RealSearchStep` resets immediately to `1`; `ProcessRcvMsg` has no ACK handler for this write).
 
@@ -1740,7 +1733,7 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | UNUSED | - | - |
+| D[0..7] | UNUSED | - | - |
 
 Response: None (`m_RealSearchStep` resets immediately to `1`; `ProcessRcvMsg` has no ACK handler for this write).
 
@@ -1758,14 +1751,14 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | MOS Target State | `01`: Open/ON<br />`00`: Close/OFF | - |
-| D[1] to D[7] | Fixed Zero Padding | `00` | - |
+| D[1..7] | Fixed Zero Padding | `00` | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Discharge MOS Echo | `01`: ON<br />`00`: OFF | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1779,14 +1772,14 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | MOS Target State | `01`: Open/ON<br />`00`: Close/OFF | - |
-| D[1] to D[7] | Fixed Zero Padding | `00` | - |
+| D[1..7] | Fixed Zero Padding | `00` | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Charge MOS Echo | `01`: ON<br />`00`: OFF | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1800,13 +1793,13 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Trigger Flag | `0x01` | - |
-| D[1] to D[7] | Fixed Zero Padding | `00` | - |
+| D[1..7] | Fixed Zero Padding | `00` | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | UNUSED | - | - |
+| D[0..7] | UNUSED | - | - |
 
 ---
 
@@ -1820,14 +1813,14 @@ Request Payload (`D[0]`–`D[7]`)
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Fan Target State | `01` = ON, `00` = OFF | - |
-| D[1] to D[7] | Fixed Zero Padding | `00` | - |
+| D[1..7] | Fixed Zero Padding | `00` | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Fan Echo (`ControlFanSt`) | `01`: ON<br />`00`: OFF | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
@@ -1840,9 +1833,9 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Write Sub-header | `5A A5` | - |
+| D[0..1] | Write Sub-header | `5A A5` | - |
 | D[2] | Target State (`cb_CADC`) | `00`: Disable<br />`01`: Enable | - |
-| D[3] to D[7] | Padding | `00 00 00 00 00` | - |
+| D[3..7] | Padding | `00 00 00 00 00` | - |
 
 Response
 
@@ -1851,7 +1844,7 @@ Response
 | D[0] | Mode Echo (`0x5A`) | Checked for `0x5A` (Write Echo) | - |
 | D[1] | Magic Echo (`0xA5`) | Checked for `0xA5` | - |
 | D[2] | Write Result (`m_strCadcIndex`) | `00` / `01` stored to `m_strCadcIndex`; posts `PostMessage(1296, 1)` | - |
-| D[3] to D[7] | UNUSED | - | - |
+| D[3..7] | UNUSED | - | - |
 
 > **Note:** `CheckRead0xE0Ack` stores `D[2]` into `m_strCadcIndex` and posts `PostMessage(1296, 1)` on **both** `A5 5A` (Read) and `5A A5` (Write) replies.
 
@@ -1866,9 +1859,9 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Write Sub-header | `5A A5` | - |
+| D[0..1] | Write Sub-header | `5A A5` | - |
 | D[2] | Target State (`cb_LimitCur`) | `00` = Disable, `01` = Enable | - |
-| D[3] to D[7] | Padding | `00 00 00 00 00` | - |
+| D[3..7] | Padding | `00 00 00 00 00` | - |
 
 Response
 
@@ -1877,7 +1870,7 @@ Response
 | D[0] | Mode Echo (`0x5A`) | Checked for `0x5A` | - |
 | D[1] | Magic Echo (`0xA5`) | Checked for `0xA5` | - |
 | D[2] | Status / ACK (`m_strLimitCurIndex`) | Stored to `m_strLimitCurIndex`; posts `PostMessage(1297, 1)` | - |
-| D[3] to D[7] | UNUSED | - | - |
+| D[3..7] | UNUSED | - | - |
 
 ---
 
@@ -1890,9 +1883,9 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Write Sub-header | `5A A5` | - |
+| D[0..1] | Write Sub-header | `5A A5` | - |
 | D[2] | Target State (`cb_ShortCur`) | `00` = Disable, `01` = Enable | - |
-| D[3] to D[7] | Padding | `00 00 00 00 00` | - |
+| D[3..7] | Padding | `00 00 00 00 00` | - |
 
 Response
 
@@ -1901,7 +1894,7 @@ Response
 | D[0] | Mode Echo (`0x5A`) | Checked for `0x5A` | - |
 | D[1] | Magic Echo (`0xA5`) | Checked for `0xA5` | - |
 | D[2] | Status / ACK (`m_strShortCirIndex`) | Stored to `m_strShortCirIndex`; posts `PostMessage(1298, 1)` | - |
-| D[3] to D[7] | UNUSED | - | - |
+| D[3..7] | UNUSED | - | - |
 
 ---
 
@@ -1927,7 +1920,7 @@ Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] to D[7] | UNUSED | `CheckRead0xE3Ack` only resets `m_RealSearchStep = 1` | - |
+| D[0..7] | UNUSED | `CheckRead0xE3Ack` only resets `m_RealSearchStep = 1` | - |
 
 > **Note:** Unlike `0xE0..0xE2` and `0xE5`, `SendSet0xE3Cmd()` does **not** use `5A A5` in `D[0..1]`; it writes the raw PC timestamp directly in `D[0..5]` plus `08 08` in `D[6..7]`.
 
@@ -1942,16 +1935,16 @@ Request Payload (`D[0]`–`D[7]`)
 
 | Data | Parameter | Encoding / Computation | Unit |
 | --- | --- | --- | --- |
-| D[0] & D[1] | Write Sub-header | `5A A5` | - |
+| D[0..1] | Write Sub-header | `5A A5` | - |
 | D[2] | Target Heating State | `01`: Enable Heating<br />`00`: Disable Heating | - |
-| D[3] to D[7] | Padding | `00 00 00 00 00` | - |
+| D[3..7] | Padding | `00 00 00 00 00` | - |
 
 Response
 
 | Data | Parameter | Computation | Unit |
 | --- | --- | --- | --- |
 | D[0] | Mode Echo (`0x5A`) | Checked for `0x5A` | - |
-| D[1] to D[7] | UNUSED | - | - |
+| D[1..7] | UNUSED | - | - |
 
 ---
 
