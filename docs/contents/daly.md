@@ -144,7 +144,7 @@ The extended commands that provide full engineering access to change protection 
 When a reply needs fewer than 8 bytes, the BMS overwrites only the bytes it needs in its previous reply and sends the rest unchanged. 
 ```
 
-# 2 Daly BMS Command Reference
+## 2 Daly BMS Command Reference
 
 DalyBmsMonitorV2.4.5 is used for analysis of transaction in this article. The PCMaster.exe requires **Password** `20211115` to enable `admin` mode.
 
